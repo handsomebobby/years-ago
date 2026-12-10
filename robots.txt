@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://handsomebobby.github.io/years-ago/sitemap.xml
+Sitemap: https://geuhaeoneul.com/sitemap.xml
