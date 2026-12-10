@@ -70,7 +70,7 @@ const jsonLdFor = a => ({
   image: [SITE + '/img/' + a.image], publisher: { '@type': 'Organization', name: cfg.name }, mainEntityOfPage: `${SITE}/${a.date}/${a.slug}/`
 });
 for (const a of articles) {
-  const other = articles.find(x => x.cat === a.cat && x.date !== a.date);
+  const other = articles.find(x => x.cat === a.cat && x.date.slice(5) === a.date.slice(5) && x.date !== a.date);
   const list = byDate(a.date), i = list.indexOf(a), prev = list[i - 1], next = list[i + 1];
   const body = `<article class="art">
 <div class="kick"><span class="tg">${a.cat}</span> ${ago(a.date)} · ${dateKo(a.date)}</div>
