@@ -1,0 +1,75 @@
+*{box-sizing:border-box}
+body{margin:0;background:#e9e4d6;color:#1b1b1b;font-family:system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;line-height:1.7}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+.ser{font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
+.wrap{max-width:940px;margin:0 auto;background:#f6f1e5;padding:20px 28px 28px;min-height:100vh}
+.mast{text-align:center;border-bottom:3px double #1b1b1b;padding-bottom:10px}
+.mast a.logo{font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;font-size:38px;letter-spacing:-.03em;font-weight:900;display:block;line-height:1.3}
+.mast .d{font-size:12px;color:#555}
+.tg{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#8a1c1c;padding:0 8px;letter-spacing:0;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:5px 6px;padding:12px 0;border-bottom:1px solid #1b1b1b}
+.chips a{font-size:13px;font-weight:700;border:1px solid #cfc8b6;border-radius:999px;padding:4px 14px}
+.chips a.on{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+.sec{font-size:12px;font-weight:800;color:#8a1c1c;margin:26px 0 8px;letter-spacing:.02em}
+.banner{background:#fff8d6;border:1px solid #e5d98a;padding:10px 12px;margin-top:14px;font-size:13px;color:#5a5020;line-height:1.6}
+/* poster */
+.pos{position:relative;height:310px;background:#1b1b1b;overflow:hidden;border:1px solid #1b1b1b;margin-top:16px}
+.side{position:absolute;inset:0;background-size:cover;background-position:center;display:block}
+.side:after{content:"";position:absolute;inset:0;background:rgba(20,15,5,.42);transition:background .2s}
+.side:hover:after{background:rgba(20,15,5,.18)}
+.side.l{clip-path:polygon(0 0,58% 0,42% 100%,0 100%)}.side.r{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+.plb{position:absolute;z-index:2;top:12px;color:#fff;font-weight:800;font-size:13px;pointer-events:none}
+.big{position:absolute;z-index:3;left:50%;top:44%;transform:translate(-50%,-50%);color:#fff;font-size:72px;font-weight:900;letter-spacing:-.05em;font-family:"Noto Serif KR",serif;text-shadow:0 2px 10px rgba(0,0,0,.55);pointer-events:none;line-height:1}
+.dd{position:absolute;z-index:3;left:50%;top:70%;transform:translateX(-50%);color:#fff;font-size:12px;font-weight:700;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap}
+.hl{position:absolute;z-index:3;bottom:14px;color:#fff;font-size:15px;line-height:1.45;max-width:38%;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.65);pointer-events:none;font-family:"Noto Serif KR",serif}
+.pcr{font-size:10.5px;color:#7a735f;margin-top:5px;line-height:1.5}
+.hlm{display:none}
+/* numbers */
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border:1px solid #1b1b1b}
+.tri>div{padding:14px 16px;border-right:1px solid #cfc8b6}.tri>div:last-child{border-right:0}
+.tri .yr{font-size:12px;font-weight:800;color:#8a1c1c}
+.tri .lb{font-size:11.5px;color:#6b6552;margin-top:10px}
+.tri .nm{font-size:28px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}.tri .nm.sm{font-size:20px}
+.tri .hh{margin-top:12px;border-top:1px solid #cfc8b6;padding-top:7px;font-size:13.5px;line-height:1.5}
+/* K rails */
+.rl{margin-top:22px}
+.rl h5{margin:0 0 8px;font-size:14px;font-weight:900;display:flex;align-items:baseline;gap:8px;border-top:2px solid #1b1b1b;padding-top:8px}
+.rl h5 em{font-style:normal;font-size:24px;color:#6b6552;font-family:"Noto Serif KR",serif;letter-spacing:-.03em}
+.rl.b h5 em{color:#8a1c1c}
+.rl h5 .nv{margin-left:auto;display:flex;gap:4px}
+.rl h5 .nv button{border:1px solid #cfc8b6;background:#fbf8ef;width:28px;height:26px;cursor:pointer;font-size:13px;line-height:1}
+.sc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scroll-behavior:smooth}
+.sc .cd{flex:none;width:210px;scroll-snap-align:start;display:block}
+.sc .cd img{width:100%;height:128px;object-fit:cover;display:block}
+.sc .cd .t{font-size:14px;line-height:1.45;margin-top:6px;font-weight:700;font-family:"Noto Serif KR",serif;letter-spacing:-.02em}
+.sc .cd:hover .t{text-decoration:underline}
+.sc::-webkit-scrollbar{height:5px}.sc::-webkit-scrollbar-thumb{background:#b9b2a0}
+/* list cards (category / archive) */
+.kick{font-size:12px;font-weight:800;color:#8a1c1c;margin-top:22px}
+h2.ct{font-size:30px;letter-spacing:-.035em;margin:4px 0 14px;font-weight:900;font-family:"Noto Serif KR",serif;line-height:1.3}
+.two{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.cd2{border-top:2px solid #1b1b1b;padding-top:8px;display:block}
+.cd2 .yr{font-size:12px;font-weight:800;color:#8a1c1c}
+.cd2 img{width:100%;height:170px;object-fit:cover;display:block;margin:8px 0}
+.cd2 h3{margin:0 0 4px;font-size:18px;line-height:1.4;letter-spacing:-.03em;font-family:"Noto Serif KR",serif}.cd2:hover h3{text-decoration:underline}
+.cd2 .sb{font-size:13px;color:#5c5645;line-height:1.55}
+.al{margin:0 0 18px;border-top:2px solid #1b1b1b;padding-top:8px}.al h3{margin:0 0 6px;font-size:18px;font-family:"Noto Serif KR",serif}
+.al a{display:block;padding:5px 0;border-bottom:1px solid #e1dac6;font-size:14px}.al a .tg{margin-right:8px}
+/* article */
+.art h1{font-size:30px;line-height:1.32;letter-spacing:-.035em;margin:6px 0 10px;font-weight:900;font-family:"Noto Serif KR",serif}
+.sub{font-size:16.5px;color:#3b3b3b;line-height:1.6;border-left:4px solid #8a1c1c;padding-left:12px;margin:0 0 12px;font-family:"Noto Serif KR",serif}
+.by{font-size:12px;color:#6b6552;border-top:1px solid #cfc8b6;border-bottom:1px solid #cfc8b6;padding:7px 0;margin-bottom:16px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid #1b1b1b;margin:0 0 20px}
+.nums div{padding:10px 14px;border-right:1px solid #cfc8b6}.nums div:last-child{border-right:0}
+.nums b{display:block;font-size:22px;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums}.nums span{font-size:11.5px;color:#6b6552;line-height:1.4;display:block;margin-top:2px}
+figure{margin:0 0 20px}figure img{width:100%;display:block;max-height:430px;object-fit:cover}
+figcaption{font-size:11.5px;color:#6b6552;line-height:1.5;margin-top:5px}
+.art p.b{margin:0 0 16px;font-size:16.5px;word-break:keep-all;font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;line-height:1.9}
+.src{font-size:12px;color:#6b6552;border-top:1px solid #1b1b1b;margin-top:26px;padding-top:9px}
+.other{margin-top:22px;border:1px solid #cfc8b6;background:#fbf8ef;padding:12px 16px;display:block}.other:hover{border-color:#8a1c1c}
+.other .yr{font-size:11.5px;font-weight:800;color:#8a1c1c}.other b{font-family:"Noto Serif KR",serif;font-size:16px;line-height:1.5;display:block}
+.pn{display:flex;justify-content:space-between;margin-top:22px;font-size:13px;gap:8px}.pn a{border:1px solid #cfc8b6;padding:7px 14px;font-weight:700;background:none}
+.prose h2{font-family:"Noto Serif KR",serif;font-size:20px;margin:26px 0 6px}.prose p,.prose li{font-size:15px;line-height:1.85}.prose a{color:#8a1c1c;text-decoration:underline}
+footer{margin-top:34px;border-top:1px solid #1b1b1b;padding-top:12px;font-size:12px;color:#6b6552;line-height:1.7}footer a{text-decoration:underline}
+@media (max-width:620px){.wrap{padding:14px 14px 24px}.mast a.logo{font-size:30px}.pos{height:240px}.big{font-size:52px}.hl{display:none}.hlm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;font-size:13px;line-height:1.45;font-family:"Noto Serif KR",serif;font-weight:700}.hlm div{border-top:2px solid #1b1b1b;padding-top:5px}.art h1,h2.ct{font-size:24px}.sc .cd{width:170px}.rl h5 .nv{display:none}}
