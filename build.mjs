@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'src/site.config.json'), 'utf8'));
 const content = JSON.parse(await fs.readFile(path.join(ROOT, 'src/content.json'), 'utf8'));
-const CATS = [['국내', 'domestic'], ['세계', 'world'], ['사회', 'society'], ['경제', 'economy'], ['주식', 'stock'], ['정치', 'politics']];
+const CATS = [['국내', 'domestic'], ['세계', 'world'], ['사회', 'society'], ['경제', 'economy'], ['주식', 'stock'], ['부동산', 'realestate'], ['정치', 'politics'], ['문화', 'culture']];
 const SITE = (cfg.domain ? 'https://' + cfg.domain : cfg.url).replace(/\/$/, '');
 const BASEPATH = new URL(SITE).pathname.replace(/\/$/, ''); // '/years-ago' 또는 ''
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -106,7 +106,7 @@ for (const [name, slug] of CATS) {
 await write('about/index.html', layout({
   depth: 1, title: `소개 - ${cfg.name}`, desc: `${cfg.name}는 5년 전, 10년 전 오늘의 뉴스를 다시 읽는 블로그입니다.`, canon: '/about/',
   body: `<div class="prose"><div class="kick">소개</div><h2 class="ct">${esc(cfg.name)}는</h2>
-<p>오늘과 같은 날짜, 5년 전과 10년 전에 어떤 일이 있었는지 국내·세계·사회·경제·주식·정치 여섯 분야로 정리합니다. 당시 보도와 공개 통계를 바탕으로 쓰며, 기준 시점의 수치를 그대로 적습니다.</p>
+<p>오늘과 같은 날짜, 5년 전과 10년 전에 어떤 일이 있었는지 국내·세계·사회·경제·주식·부동산·정치·문화 여덟 분야로 정리합니다. 당시 보도와 공개 통계를 바탕으로 쓰며, 기준 시점의 수치를 그대로 적습니다.</p>
 <h2>사진 이용</h2><p>퍼블릭 도메인, CC0, 또는 CC BY-SA 등 자유 이용 허락 자료만 씁니다. 라이선스가 요구하는 출처는 사진 아래에 적습니다.</p>
 <h2>정정 요청</h2><p>잘못된 내용은 <a href="https://github.com/${cfg.repo}/issues">GitHub 이슈</a>로 알려 주세요. 확인 후 고칩니다.</p></div>`
 }));
@@ -125,3 +125,4 @@ await write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2
 await write('.nojekyll', '');
 if (cfg.domain) await write('CNAME', cfg.domain + '\n'); else await fs.rm(path.join(ROOT, 'CNAME'), { force: true });
 console.log('built', articles.length, 'articles; site =', SITE);
+
