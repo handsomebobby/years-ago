@@ -57,7 +57,7 @@
       var list = D.cats.map(function (c) { return art(x[0], c[0]); }).filter(Boolean);
       html += '<section class="rl ' + x[3] + '"><h5>' + x[1] + ' <em>' + x[2] + '</em><span class="nv"><button type="button" data-d="-1" aria-label="이전">‹</button><button type="button" data-d="1" aria-label="다음">›</button></span></h5><div class="sc">' +
         list.map(function (a) {
-          return '<a class="cd" href="' + url(a) + '"><img src="img/' + esc(a.image) + '" alt="' + esc(a.cat) + ' 기사 사진" loading="lazy"><div class="t"><span class="tg">' + a.cat + '</span> ' + esc(a.title) + '</div></a>';
+          return '<a class="cd" href="' + url(a) + '"><img' + (a.poster ? ' class="pz"' : '') + ' src="img/' + esc(a.image) + '" alt="' + esc(a.cat) + ' 기사 사진" loading="lazy"><div class="t"><span class="tg">' + a.cat + '</span> ' + esc(a.title) + '</div></a>';
         }).join('') + '</div></section>';
     });
     root.innerHTML = html;
@@ -71,3 +71,4 @@
     root.innerHTML = '<p class="banner">기사를 불러오지 못했습니다. <a href="archive/">전체 기사 보기</a></p>';
   });
 })();
+

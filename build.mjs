@@ -13,7 +13,7 @@ const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dateKo = d => { const [y, m, dd] = d.split('-').map(Number); return `${y}년 ${m}월 ${dd}일 ${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]}요일`; };
 const ago = d => `${cfg.baseYear - Number(d.slice(0, 4))}년 전`;
-const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, caption: a.images[0].caption }));
+const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, caption: a.images[0].caption, poster: !!a.images[0].poster }));
 const dates = Object.keys(content.dates).sort().reverse();
 const byDate = d => CATS.map(c => articles.find(a => a.date === d && a.cat === c[0])).filter(Boolean);
 
@@ -25,7 +25,7 @@ await fs.copyFile(path.join(ROOT, 'src/style.css'), path.join(ROOT, 'assets/styl
 await fs.copyFile(path.join(ROOT, 'src/app.js'), path.join(ROOT, 'assets/app.js'));
 await fs.writeFile(path.join(ROOT, 'data/articles.json'), JSON.stringify({
   dates: content.dates, cats: CATS,
-  articles: articles.map(({ date, cat, slug, title, image, caption }) => ({ date, cat, slug, title, image, caption }))
+  articles: articles.map(({ date, cat, slug, title, image, caption, poster }) => ({ date, cat, slug, title, image, caption, poster }))
 }));
 
 const write = async (rel, html) => { const f = path.join(ROOT, rel); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, html); };
@@ -52,7 +52,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
 ${body}
 <footer>
 <div>${esc(cfg.name)} · 5년 전, 10년 전 오늘의 뉴스를 다시 읽습니다. 당시 보도를 바탕으로 정리한 기록이며, 수치와 표현은 해당 시점 기준입니다.</div>
-<div>사진은 퍼블릭 도메인·CC0 또는 CC BY-SA 등 자유 이용 허락 자료이며, 출처는 각 사진 아래에 표기합니다. 행사 당일 촬영이 아닌 사진은 ‘자료사진’으로 표기합니다. 오류 제보는 <a href="https://github.com/${cfg.repo}/issues">GitHub 이슈</a>로 부탁드립니다.</div>
+<div>사진은 퍼블릭 도메인·CC0 또는 CC BY-SA 등 자유 이용 허락 자료이며, 출처는 각 사진 아래에 표기합니다. 행사 당일 촬영이 아닌 사진은 ‘자료사진’으로 표기합니다. 영화·드라마·공연 포스터의 저작권은 각 제작·배급·방송사 등 권리자에게 있으며, 작품 소개 목적으로만 게재합니다. 오류 제보는 <a href="https://github.com/${cfg.repo}/issues">GitHub 이슈</a>로 부탁드립니다.</div>
 </footer></div>
 <script src="${up}assets/app.js"></script></body></html>`;
 }
@@ -78,7 +78,7 @@ for (const a of articles) {
 <p class="sub">${esc(a.sub)}</p>
 <div class="by">${esc(cfg.name)} · 기준일 ${a.date.replace(/-/g, '.')}</div>
 <div class="nums">${a.nums.map(n => `<div><b>${esc(n[0])}</b><span>${esc(n[1])}</span></div>`).join('')}</div>
-${a.images.map(im => `<figure><img src="../../img/${im.file}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><figcaption>${esc(im.caption)}</figcaption></figure>`).join('')}
+${a.images.map(im => `<figure${im.poster ? ' class="poster"' : ''}><img src="../../img/${im.file}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><figcaption>${esc(im.caption)}</figcaption></figure>`).join('')}
 ${a.paras.map(p => `<p class="b">${esc(p)}</p>`).join('')}
 <div class="src">출처: ${esc(a.sources)}</div>
 ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span class="yr">같은 분야, ${ago(other.date)} (${other.date.slice(0, 4)})</span><b>${esc(other.title)}</b></a>` : ''}
@@ -92,7 +92,7 @@ ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span clas
 // 카테고리
 for (const [name, slug] of CATS) {
   const list = articles.filter(a => a.cat === name).sort((x, y) => (x.date < y.date ? 1 : -1));
-  const body = `<div class="kick">카테고리</div><h2 class="ct">${name}</h2><div class="two">${list.map(a => `<a class="cd2" href="../${a.date}/${a.slug}/"><div class="yr">${ago(a.date)} · ${a.date.slice(0, 4)}</div><img src="../img/${a.image}" alt="" loading="lazy"><h3>${esc(a.title)}</h3><div class="sb">${esc(a.sub)}</div></a>`).join('')}</div>`;
+  const body = `<div class="kick">카테고리</div><h2 class="ct">${name}</h2><div class="two">${list.map(a => `<a class="cd2" href="../${a.date}/${a.slug}/"><div class="yr">${ago(a.date)} · ${a.date.slice(0, 4)}</div><img${a.poster ? ' class="pz"' : ''} src="../img/${a.image}" alt="" loading="lazy"><h3>${esc(a.title)}</h3><div class="sb">${esc(a.sub)}</div></a>`).join('')}</div>`;
   await write(`${slug}/index.html`, layout({ depth: 1, title: `${name} - ${cfg.name}`, desc: `${name} 분야의 5년 전, 10년 전 오늘 기사 모음`, canon: `/${slug}/`, body }));
 }
 
@@ -125,4 +125,6 @@ await write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2
 await write('.nojekyll', '');
 if (cfg.domain) await write('CNAME', cfg.domain + '\n'); else await fs.rm(path.join(ROOT, 'CNAME'), { force: true });
 console.log('built', articles.length, 'articles; site =', SITE);
+
+
 
