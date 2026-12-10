@@ -5,5 +5,11 @@
  "url": "https://geuhaeoneul.com",
  "domain": "geuhaeoneul.com",
  "repo": "handsomebobby/years-ago",
- "published": "2026-12-10"
+ "published": "2026-12-10",
+ "contactEmail": "",
+ "adsense": {
+  "client": "",
+  "slotHome": "",
+  "slotArticle": ""
+ }
 }

@@ -52,15 +52,17 @@
         '<div class="hh ser">' + esc(m.headline) + '</div></div>';
     });
     html += '</div>';
+    if (D.ads && D.ads.slotHome) html += '<div class="adslot"><div class="adlb">광고</div><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(D.ads.client) + '" data-ad-slot="' + esc(D.ads.slotHome) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
     html += '<div class="sec">카테고리별 기사</div>';
     [[older, lo, yo, 'a'], [newer, ln, yn, 'b']].forEach(function (x, idx) {
       var list = D.cats.map(function (c) { return art(x[0], c[0]); }).filter(Boolean);
       html += '<section class="rl ' + x[3] + '"><h5>' + x[1] + ' <em>' + x[2] + '</em><span class="nv"><button type="button" data-d="-1" aria-label="이전">‹</button><button type="button" data-d="1" aria-label="다음">›</button></span></h5><div class="sc">' +
         list.map(function (a) {
-          return '<a class="cd" href="' + url(a) + '"><img' + (a.poster ? ' class="pz"' : '') + ' src="img/' + esc(a.image) + '" alt="' + esc(a.cat) + ' 기사 사진" loading="lazy"><div class="t"><span class="tg">' + a.cat + '</span> ' + esc(a.title) + '</div></a>';
+          return '<a class="cd" href="' + url(a) + '"><img' + '' + ' src="img/' + esc(a.image) + '" alt="' + esc(a.cat) + ' 기사 사진" loading="lazy"><div class="t"><span class="tg">' + a.cat + '</span> ' + esc(a.title) + '</div></a>';
         }).join('') + '</div></section>';
     });
     root.innerHTML = html;
+    if (D.ads && D.ads.slotHome) { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} }
     root.querySelectorAll('.nv button').forEach(function (b) {
       b.addEventListener('click', function () {
         var sc = b.closest('.rl').querySelector('.sc');
