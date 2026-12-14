@@ -56,7 +56,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
 <nav class="chips">${chips}</nav>
 ${body}
 <footer>
-<div>${esc(cfg.name)} · 5년 전, 10년 전 오늘의 뉴스를 다시 읽습니다. 당시 보도와 공개 자료를 바탕으로 정리한 기록이며, 수치와 표현은 해당 시점 기준입니다.</div>
+<div>${esc(cfg.name)} · 10년 전 오늘의 뉴스를 다시 읽습니다. 당시 보도와 공개 자료를 바탕으로 정리한 기록이며, 수치와 표현은 해당 시점 기준입니다.</div>
 <div>사진은 퍼블릭 도메인·CC0 또는 CC BY·CC BY-SA 등 자유 이용 허락 자료이며, 출처는 각 사진 아래에 표기합니다. 행사 당일 촬영이 아닌 사진은 ‘자료사진’으로 표기합니다. 주식·부동산 기사는 투자 권유가 아닙니다.</div>
 <nav class="fnav"><a href="${up}about/">소개</a><a href="${up}editorial/">편집·출처 원칙</a><a href="${up}privacy/">개인정보처리방침</a><a href="${up}terms/">이용안내·저작권</a><a href="${up}contact/">문의·정정 요청</a><a href="${up}feed.xml">RSS</a></nav>
 <div>© ${cfg.published.slice(0, 4)} ${esc(cfg.name)}</div>
@@ -66,35 +66,27 @@ ${body}
 
 // 홈: 자바스크립트 없이도 최신 기사 쌍이 보이도록 사전 렌더링(app.js가 오늘 날짜 기준으로 다시 그린다)
 function homeStatic() {
-  let older = null, newer = null;
-  for (const k of dates) { const o = (Number(k.slice(0, 4)) - 5) + k.slice(4); if (content.dates[o]) { older = o; newer = k; break; } }
-  if (!older) return '<p class="banner">아직 준비된 기사가 없습니다.</p>';
+  const d = dates[0];
+  if (!d) return '<p class="banner">아직 준비된 기사가 없습니다.</p>';
   const art = (d, c) => articles.find(a => a.date === d && a.cat === c);
   const url = a => `${a.date}/${a.slug}/`;
-  const ho = art(older, content.dates[older].hero), hn = art(newer, content.dates[newer].hero);
-  const lo = ago(older), ln = ago(newer);
-  let h = `<div class="pos"><a class="side l" href="${url(ho)}" style="background-image:url('img/${esc(ho.image)}')"></a><a class="side r" href="${url(hn)}" style="background-image:url('img/${esc(hn.image)}')"></a>` +
-    `<div class="plb" style="left:14px">${lo} · ${older.slice(0, 4)}</div><div class="plb" style="right:14px">${ln} · ${newer.slice(0, 4)}</div>` +
-    `<div class="big">${newer.slice(5).replace('-', '.')}</div><div class="dd">${dateKo(newer).replace(/^\d+년 /, '')}</div>` +
-    `<div class="hl" style="left:16px"><span class="tg">${ho.cat}</span><br>${esc(ho.title)}</div><div class="hl" style="right:16px;text-align:right"><span class="tg">${hn.cat}</span><br>${esc(hn.title)}</div></div>` +
-    `<div class="hlm"><div>${esc(ho.title)}</div><div>${esc(hn.title)}</div></div>` +
-    `<div class="pcr">왼쪽: ${esc(ho.caption)}<br>오른쪽: ${esc(hn.caption)}</div>`;
-  h += '<div class="sec">그날의 숫자</div><div class="tri">';
-  for (const [d, l, y] of [[older, lo, older.slice(0, 4)], [newer, ln, newer.slice(0, 4)]]) {
-    const m = content.dates[d];
-    h += `<div><div class="yr">${l} · ${d.replace(/-/g, '.')}</div>${m.stats.map((s, i) => `<div class="lb">${esc(s[0])}</div><div class="nm${i ? ' sm' : ''}">${esc(s[1])}</div>`).join('')}<div class="hh ser">${esc(m.headline)}</div></div>`;
-  }
-  h += '</div>' + adUnit(ADS && ADS.slotHome);
+  const hd = art(d, content.dates[d].hero), l = ago(d), m = content.dates[d];
+  let h = `<div class="pos one"><a class="side" href="${url(hd)}" style="background-image:url('img/${esc(hd.image)}')"></a>` +
+    `<div class="plb" style="left:14px">${l} · ${d.slice(0, 4)}</div>` +
+    `<div class="big">${d.slice(5).replace('-', '.')}</div><div class="dd">${dateKo(d).replace(/^\d+년 /, '')}</div>` +
+    `<div class="hl" style="left:16px"><span class="tg">${hd.cat}</span><br>${esc(hd.title)}</div></div>` +
+    `<div class="hlm"><div>${esc(hd.title)}</div></div>` +
+    `<div class="pcr">${esc(hd.caption)}</div>`;
+  h += '<div class="sec">그날의 숫자</div><div class="tri one"><div>' +
+    `<div class="yr">${l} · ${d.replace(/-/g, '.')}</div><div class="stg">${m.stats.map(s => `<div><div class="lb">${esc(s[0])}</div><div class="nm">${esc(s[1])}</div></div>`).join('')}</div><div class="hh ser">${esc(m.headline)}</div></div></div>` + adUnit(ADS && ADS.slotHome);
   h += '<div class="sec">카테고리별 기사</div>';
-  [[older, lo, older.slice(0, 4), 'a'], [newer, ln, newer.slice(0, 4), 'b']].forEach(x => {
-    h += `<section class="rl ${x[3]}"><h5>${x[1]} <em>${x[2]}</em><span class="nv"><button type="button" data-d="-1" aria-label="이전">‹</button><button type="button" data-d="1" aria-label="다음">›</button></span></h5><div class="sc">` +
-      CATS.map(c => art(x[0], c[0])).filter(Boolean).map(a => `<a class="cd" href="${url(a)}"><img src="img/${esc(a.image)}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><div class="t"><span class="tg">${a.cat}</span> ${esc(a.title)}</div></a>`).join('') + '</div></section>';
-  });
+  h += `<section class="rl one b"><div class="sc">` +
+    CATS.map(c => art(d, c[0])).filter(Boolean).map(a => `<a class="cd" href="${url(a)}"><img src="img/${esc(a.image)}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><div class="t"><span class="tg">${a.cat}</span> ${esc(a.title)}</div></a>`).join('') + '</div></section>';
   return h;
 }
 await write('index.html', layout({
   depth: 0, title: `${cfg.name} - ${cfg.tagline}`,
-  desc: '5년 전, 10년 전 오늘 어떤 일이 있었을까. 같은 날의 국내·세계·사회·경제·주식·부동산·정치·문화 기사를 나란히 봅니다.',
+  desc: '10년 전 오늘 어떤 일이 있었을까. 그날의 국내·세계·사회·경제·주식·부동산·정치·문화 기사를 모아 봅니다.',
   canon: '/', body: `<main id="home">${homeStatic()}</main>`,
   ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.name, url: SITE + '/', inLanguage: 'ko' }
 }));
@@ -105,7 +97,7 @@ const jsonLdFor = a => ({
   image: [SITE + '/img/' + a.image], publisher: { '@type': 'Organization', name: cfg.name }, mainEntityOfPage: `${SITE}/${a.date}/${a.slug}/`
 });
 for (const a of articles) {
-  const other = articles.find(x => x.cat === a.cat && x.date.slice(5) === a.date.slice(5) && x.date !== a.date);
+  const other = null;
   const list = byDate(a.date), i = list.indexOf(a), prev = list[i - 1], next = list[i + 1];
   const paras = a.paras.map(p => `<p class="b">${esc(p)}</p>`);
   const mid = Math.min(2, paras.length - 1);
@@ -132,7 +124,7 @@ ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span clas
 for (const [name, slug] of CATS) {
   const list = articles.filter(a => a.cat === name).sort((x, y) => (x.date < y.date ? 1 : -1));
   const body = `<div class="kick">카테고리</div><h2 class="ct">${name}</h2><div class="two">${list.map(a => `<a class="cd2" href="../${a.date}/${a.slug}/"><div class="yr">${ago(a.date)} · ${a.date.slice(0, 4)}</div><img src="../img/${a.image}" alt="" loading="lazy"><h3>${esc(a.title)}</h3><div class="sb">${esc(a.sub)}</div></a>`).join('')}</div>`;
-  await write(`${slug}/index.html`, layout({ depth: 1, title: `${name} - ${cfg.name}`, desc: `${name} 분야의 5년 전, 10년 전 오늘 기사 모음`, canon: `/${slug}/`, body }));
+  await write(`${slug}/index.html`, layout({ depth: 1, title: `${name} - ${cfg.name}`, desc: `${name} 분야의 10년 전 오늘 기사 모음`, canon: `/${slug}/`, body }));
 }
 
 // 아카이브
@@ -146,8 +138,8 @@ const ISSUES = `https://github.com/${cfg.repo}/issues`;
 const contactLine = cfg.contactEmail ? `이메일 <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a>` : `<a href="${ISSUES}">GitHub 이슈</a>`;
 const prose = (kick, h, inner) => `<div class="prose"><div class="kick">${kick}</div><h2 class="ct">${h}</h2>${inner}</div>`;
 const info = {
-  about: ['소개', `${esc(cfg.name)}는`, `${esc(cfg.name)}는 오늘과 같은 날짜, 5년 전과 10년 전에 어떤 일이 있었는지 다시 읽는 뉴스 기록입니다.`, `<p>매일 한국시간 0시에 그날의 10년 전·5년 전 기사가 홈에 올라옵니다. 같은 날, 같은 분야의 두 시점을 나란히 놓으면 숫자와 분위기가 얼마나 달라졌는지 한눈에 보입니다.</p>
-<h2>무엇을 다루나요</h2><p>국내·세계·사회·경제·주식·부동산·정치·문화 여덟 분야를 다룹니다. 날짜마다 두 시점에서 분야별 기사 한 편씩, 하루 16편이 쌓입니다. 증시가 쉬는 날에는 직전 거래일 마감 기준으로 정리하고 휴장이라는 사실을 기사에 밝힙니다.</p>
+  about: ['소개', `${esc(cfg.name)}는`, `${esc(cfg.name)}는 오늘과 같은 날짜, 10년 전에 어떤 일이 있었는지 다시 읽는 뉴스 기록입니다.`, `<p>매일 한국시간 0시에 그날의 10년 전 기사가 홈에 올라옵니다. 같은 날 여러 분야의 기사를 모아 읽으면 그때의 숫자와 분위기를 한눈에 볼 수 있습니다.</p>
+<h2>무엇을 다루나요</h2><p>국내·세계·사회·경제·주식·부동산·정치·문화 여덟 분야를 다룹니다. 날짜마다 분야별 기사 한 편씩, 하루 8편이 쌓입니다. 증시가 쉬는 날에는 직전 거래일 마감 기준으로 정리하고 휴장이라는 사실을 기사에 밝힙니다.</p>
 <h2>어떻게 만드나요</h2><p>당시 언론 보도와 정부·공공기관의 공개 통계를 확인해 사실만 추려 직접 서술합니다. 보도마다 수치가 다르면 모두 적고, 확인되지 않은 내용은 쓰지 않습니다. 작성 방식과 점검 절차는 <a href="../editorial/">편집·출처 원칙</a>에, 사진 이용 기준은 <a href="../terms/">이용안내·저작권</a>에 있습니다.</p>
 <h2>정정과 문의</h2><p>잘못된 내용이나 사진 권리 문제는 <a href="../contact/">문의·정정 요청</a>으로 알려 주세요. 확인 후 고치고, 중요한 수정은 기사에 정정 사실을 표시합니다.</p>
 <h2>광고와 수익</h2><p>이 사이트는 운영비를 충당하기 위해 광고를 게재할 수 있습니다. 광고는 ‘광고’ 표시로 기사와 구분하며, 광고주가 기사 내용에 영향을 주지 않습니다. 자세한 내용은 <a href="../privacy/">개인정보처리방침</a>을 참고하세요.</p>`],
