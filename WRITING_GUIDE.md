@@ -42,4 +42,7 @@
 - 주식·부동산·경제 기사에 투자 권유 표현을 쓰지 않는다.
 - 사이트 정보 페이지(about, editorial, privacy, terms, contact)는 build.mjs가 생성한다. 기사 작성 작업에서는 건드리지 않는다.
 
-
+## 주식 기사 필수 요소: 지수 차트 + 시총 상위 10종목
+- 주식(stock) 기사에는 build.mjs가 코스피·코스닥 최근 60거래일 종가 차트(SVG)와 시가총액 상위 10종목 표(종가·전일비·등락률)를 자동으로 붙인다. 데이터는 `src/market.json`의 `top[날짜]`와 `index`에 있어야 표시된다.
+- 새 날짜를 추가할 때마다 `tools/market_update.repl.js`를 Aside REPL에서 실행해(DATES, 휴장일이면 TRADE 지정) market.json을 갱신한 뒤 빌드한다. 종목 후보와 상장주식수는 `src/market_cands.json`.
+- 시총 순위는 종가 x 상장주식수 추정치다. 순위 경계(코스닥 9~12위)는 근소해 달라질 수 있다.

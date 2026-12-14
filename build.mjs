@@ -18,6 +18,36 @@ const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, cap
 const dates = Object.keys(content.dates).sort().reverse();
 const byDate = d => CATS.map(c => articles.find(a => a.date === d && a.cat === c[0])).filter(Boolean);
 const PAGES = ['about', 'editorial', 'privacy', 'terms', 'contact'];
+const market = JSON.parse(await fs.readFile(path.join(ROOT, 'src/market.json'), 'utf8'));
+const fmt = n => Number(n).toLocaleString('en-US');
+
+// 지수 차트(인라인 SVG): 기준일까지 최근 거래일 종가 추이
+function chartSvg(name, tradeDate) {
+  const pts = market.index[name].filter(p => p[0] <= tradeDate).slice(-60);
+  const W = 440, H = 200, L = 46, R = 54, T = 16, B = 26;
+  const vals = pts.map(p => p[1]); let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+  const x = i => L + (W - L - R) * (i / (pts.length - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+  const area = `${line}L${x(pts.length - 1).toFixed(1)},${H - B}L${L},${H - B}Z`;
+  let grid = '';
+  for (let k = 0; k < 3; k++) { const v = lo + (hi - lo) * (k + 0.5) / 3; grid += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="gl"/><text x="${L - 5}" y="${(y(v) + 3.5).toFixed(1)}" class="ax" text-anchor="end">${fmt(Math.round(v))}</text>`; }
+  let xs = '', lastMonth = '';
+  pts.forEach((p, i) => { const m = p[0].slice(0, 7); if (m !== lastMonth) { lastMonth = m; if (i > 2 || i === 0) xs += `<text x="${x(i).toFixed(1)}" y="${H - 8}" class="ax" text-anchor="${i === 0 ? 'start' : 'middle'}">${Number(m.slice(5))}월</text>`; } });
+  const lx = x(pts.length - 1), ly = y(vals[vals.length - 1]), prev = vals[vals.length - 2], d = vals[vals.length - 1] - prev;
+  const hiI = vals.indexOf(Math.max(...vals)), loI = vals.indexOf(Math.min(...vals));
+  const mark = (i, t, up) => `<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="2.6" class="mk"/><text x="${x(i).toFixed(1)}" y="${(y(vals[i]) + (up ? -6 : 13)).toFixed(1)}" class="ax" text-anchor="middle">${t} ${fmt(vals[i])}</text>`;
+  const desc = `${name} 최근 ${pts.length}개 거래일 종가 추이(${pts[0][0]} ~ ${pts[pts.length - 1][0]}). 마지막 ${fmt(vals[vals.length - 1])}, 기간 최고 ${fmt(Math.max(...vals))}, 최저 ${fmt(Math.min(...vals))}`;
+  return `<figure class="ch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}"><title>${esc(desc)}</title>${grid}<path d="${area}" class="ar"/><path d="${line}" class="ln"/>${xs}${mark(hiI, '최고', true)}${mark(loI, '최저', false)}<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.6" class="lc"/><text x="${(lx + 7).toFixed(1)}" y="${(ly + 4).toFixed(1)}" class="lv ${d >= 0 ? 'up' : 'dn'}">${fmt(vals[vals.length - 1])}</text></svg><figcaption>${name} 일별 종가, 최근 ${pts.length}거래일(${pts[0][0].slice(5).replace('-', '.')} ~ ${pts[pts.length - 1][0].slice(5).replace('-', '.')}). 출처: Yahoo Finance</figcaption></figure>`;
+}
+function topTable(name, rows) {
+  return `<div class="tp"><h4>${name} 시가총액 상위 10종목</h4><table><thead><tr><th>순위</th><th>종목</th><th>종가(원)</th><th>전일비</th><th>등락률</th></tr></thead><tbody>${rows.map((r, i) => { const c = r.chg > 0 ? 'up' : r.chg < 0 ? 'dn' : 'eq'; const mk = r.chg > 0 ? '▲' : r.chg < 0 ? '▼' : '-'; return `<tr><td>${i + 1}</td><td class="nmx">${esc(r.name)}</td><td>${fmt(r.close)}</td><td class="${c}">${mk}${r.chg ? fmt(Math.abs(r.chg)) : ''}</td><td class="${c}">${r.rate > 0 ? '+' : ''}${r.rate.toFixed(2)}%</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function marketBlock(date) {
+  const t = market.top[date]; if (!t) return '';
+  const td = t.tradeDate, tdKo = td.slice(5).replace('-', '.');
+  return `<section class="mkt"><h3 class="mh">지수 차트와 시가총액 상위 종목 <span>${tdKo} 종가 기준${td !== date ? ' (휴장일에 따라 직전 거래일)' : ''}</span></h3><div class="chs">${chartSvg('KOSPI', td)}${chartSvg('KOSDAQ', td)}</div><div class="tps">${topTable('코스피', t.KOSPI)}${topTable('코스닥', t.KOSDAQ)}</div><p class="mn">시가총액 순위는 해당일 종가에 상장주식수를 고려해 산출한 추정치이며, 우선주는 별도 종목으로 집계했습니다. 종가·등락은 증권사 시세 자료 기준이며, 투자 권유가 아닙니다.</p></section>`;
+}
 
 // 빌드 결과 정리
 for (const d of [...dates, ...CATS.map(c => c[1]), 'archive', ...PAGES, 'data', 'assets']) await fs.rm(path.join(ROOT, d), { recursive: true, force: true });
@@ -110,6 +140,7 @@ for (const a of articles) {
 <div class="nums">${a.nums.map(n => `<div><b>${esc(n[0])}</b><span>${esc(n[1])}</span></div>`).join('')}</div>
 ${a.images.map(im => `<figure><img src="../../img/${im.file}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><figcaption>${esc(im.caption)}</figcaption></figure>`).join('')}
 ${parasHtml}
+${a.cat === '주식' ? marketBlock(a.date) : ''}
 <div class="src">출처: ${esc(a.sources)}</div>
 ${adUnit(ADS && ADS.slotArticle)}
 ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span class="yr">같은 분야, ${ago(other.date)} (${other.date.slice(0, 4)})</span><b>${esc(other.title)}</b></a>` : ''}

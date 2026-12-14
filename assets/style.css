@@ -78,6 +78,17 @@ footer{margin-top:34px;border-top:1px solid #1b1b1b;padding-top:12px;font-size:1
 .tri.one{display:block}.tri.one>div{border-right:0}.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 16px}
 .rl.one{margin-top:6px}.rl.one .sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible;gap:16px 12px}.rl.one .sc .cd{width:auto}
 @media (max-width:620px){.hlm{grid-template-columns:1fr}.rl.one .sc{grid-template-columns:1fr;gap:20px}.rl.one .sc .cd{width:auto}.rl.one .sc .cd img{height:200px}.rl.one .sc .cd .t{font-size:16px}}
+/* market block */
+.mkt{margin:26px 0 8px;border-top:2px solid #1b1b1b;padding-top:10px}
+.mh{font-family:"Noto Serif KR",serif;font-size:19px;margin:0 0 12px;letter-spacing:-.03em}.mh span{font-size:12px;font-weight:700;color:#6b6552;font-family:system-ui,"Malgun Gothic",sans-serif;letter-spacing:0;margin-left:6px}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ch{margin:0}.ch svg{width:100%;height:auto;display:block;background:#fbf8ef;border:1px solid #cfc8b6}
+.ch .gl{stroke:#e1dac6;stroke-width:1}.ch .ax{font-size:10px;fill:#6b6552;font-family:system-ui,sans-serif}.ch .ln{fill:none;stroke:#8a1c1c;stroke-width:1.8;stroke-linejoin:round}.ch .ar{fill:rgba(138,28,28,.08);stroke:none}.ch .mk{fill:#6b6552}.ch .lc{fill:#8a1c1c}.ch .lv{font-size:11px;font-weight:800;font-family:system-ui,sans-serif}.ch .lv.up{fill:#c0392b}.ch .lv.dn{fill:#1f5fa8}
+.tps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.tp h4{margin:0 0 6px;font-size:14px;font-weight:900}
+.tp table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.tp th{font-size:11px;color:#6b6552;text-align:right;border-bottom:1px solid #1b1b1b;padding:3px 4px;font-weight:700}.tp th:nth-child(2){text-align:left}.tp th:first-child{text-align:center}
+.tp td{padding:4px;border-bottom:1px solid #e1dac6;text-align:right;white-space:nowrap}.tp td:first-child{text-align:center;color:#6b6552}.tp td.nmx{text-align:left;font-weight:700;white-space:normal}
+.tp .up{color:#c0392b}.tp .dn{color:#1f5fa8}.tp .eq{color:#6b6552}
+.mn{font-size:11.5px;color:#6b6552;line-height:1.55;margin:10px 0 0}
+@media (max-width:620px){.chs,.tps{grid-template-columns:1fr}.tp table{font-size:13px}}
 .fnav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0}.fnav a{font-weight:700}
 .prose ul{padding-left:20px}
 .adslot{margin:22px 0;text-align:center;min-height:100px}.adlb{font-size:10.5px;color:#9a937f;letter-spacing:.1em;margin-bottom:3px}
