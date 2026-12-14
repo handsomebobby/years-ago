@@ -18,6 +18,12 @@ const heroOf = (c, d) => c.articles.find(a => a.date === d && a.cat === c.dates[
 const HOMET = '오늘과 같은 날, 10년 전에는 어떤 일이 있었을까';
 for (const d of Object.keys(content.dates)) { const h = heroOf(content, d); if (h) jobs.push({ out: 'og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: h.images[0].file }); }
 if (qc0) for (const d of Object.keys(qc0.dates)) { const h = heroOf(qc0, d); if (h) jobs.push({ out: 'queue/og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: h.images[0].file }); }
+// 신문 제호(사이트 상단과 같은 구성): 이중선 + 가운데 제호 + 양쪽 귀 박스
+const earBox = (side, a, b, red) => '<div style="position:absolute;' + side + ':56px;top:44px;width:150px;height:58px;border:1.5px solid #e9e4d6;text-align:center;font-family:' + SER + ';line-height:1.25"><div style="font-weight:900;font-size:' + (red ? 24 : 21) + 'px;color:' + (red ? '#ff8a80' : '#fff') + ';margin:4px 14px 0;border-bottom:1px solid #e9e4d6;padding-bottom:2px">' + a + '</div><div style="font-weight:700;font-size:15px;color:#e9e4d6;margin-top:3px">' + b + '</div></div>';
+const MAST = '<div style="position:absolute;left:56px;right:56px;top:28px;height:6px;border-top:4px solid #f3edda;border-bottom:1px solid #f3edda"></div>' +
+  '<div style="position:absolute;left:56px;right:56px;top:112px;height:6px;border-top:1px solid #f3edda;border-bottom:4px solid #f3edda"></div>' +
+  earBox('left', '10년 전', '오늘의 뉴스', true) + earBox('right', '매일 0시', '발행', false) +
+  '<div style="position:absolute;left:0;right:0;top:36px;text-align:center;font:900 70px/1.1 ' + SER + ';letter-spacing:-.04em;color:#f3edda">그해 오늘</div>';
 const pv = await openTab('about:blank'); await pv.setViewportSize({ width: 1200, height: 630 });
 let made = 0;
 for (const j of jobs) {
@@ -29,7 +35,7 @@ for (const j of jobs) {
   const n = cfg.baseYear - y;
   const html = '<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden}body{position:relative;background:#16120d;color:#fff;font-family:' + SAN + '}.t{font-family:' + SER + '}</style></head><body>' +
     '<div style="position:absolute;inset:0;background:url(data:image/jpeg;base64,' + b64 + ') center/cover;opacity:.28"></div>' +
-    '<div style="position:absolute;left:56px;top:44px;font:900 34px ' + SER + ';letter-spacing:-.03em">그해 오늘</div>' +
+    MAST +
     '<div style="position:absolute;left:56px;top:140px;font:700 26px ' + SAN + ';color:#cfc8b6">오늘 <span style="font-size:34px;font-weight:800;color:#fff;margin-left:8px">' + cfg.baseYear + '.' + md + '</span></div>' +
     '<div style="position:absolute;left:56px;top:196px;width:1088px;display:flex;align-items:center;gap:20px"><div style="flex:1;height:3px;background:#8a1c1c"></div><div style="font:900 26px ' + SAN + ';background:#8a1c1c;padding:6px 22px;border-radius:999px">' + n + '년 전</div><div style="width:0;height:0;border-left:16px solid #8a1c1c;border-top:10px solid transparent;border-bottom:10px solid transparent"></div></div>' +
     '<div class="t" style="position:absolute;left:46px;top:222px;font-size:196px;font-weight:900;letter-spacing:-.05em;line-height:1.05">' + y + '.' + md + '</div>' +
