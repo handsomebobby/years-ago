@@ -1,5 +1,6 @@
 // node build.mjs  -> 루트에 정적 HTML 생성 (GitHub Pages가 그대로 서빙)
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +9,8 @@ const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'src/site.config.json')
 const content = JSON.parse(await fs.readFile(path.join(ROOT, 'src/content.json'), 'utf8'));
 const CATS = [['국내', 'domestic'], ['세계', 'world'], ['사회', 'society'], ['경제', 'economy'], ['주식', 'stock'], ['부동산', 'realestate'], ['정치', 'politics'], ['문화', 'culture']];
 const SITE = (cfg.domain ? 'https://' + cfg.domain : cfg.url).replace(/\/$/, '');
+import crypto from 'node:crypto';
+const ASSETV = ['style.css', 'app.js'].map(f => crypto.createHash('md5').update(fsSync.readFileSync(new URL('./src/' + f, import.meta.url))).digest('hex').slice(0, 6)).join('');
 const BASEPATH = new URL(SITE).pathname.replace(/\/$/, ''); // '/years-ago' 또는 ''
 const ADS = cfg.adsense && cfg.adsense.client ? cfg.adsense : null; // { client:'ca-pub-...', slotHome:'', slotArticle:'' }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -103,7 +106,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${BASEPATH}/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="${BASEPATH}/favicon-32.png"><link rel="apple-touch-icon" href="${BASEPATH}/apple-touch-icon.png"><link rel="manifest" href="${BASEPATH}/site.webmanifest"><meta name="theme-color" content="#f6f1e5">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${up}feed.xml">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="${up}assets/fonts/ghserif-900.woff2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&display=swap"><link rel="stylesheet" href="${up}assets/style.css">${adHead}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+<link rel="preload" as="font" type="font/woff2" crossorigin href="${up}assets/fonts/ghserif-900.woff2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&display=swap"><link rel="stylesheet" href="${up}assets/style.css?v=${ASSETV}">${adHead}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head><body><div class="wrap">
 <header class="mast"><div class="mt"><div class="ear"><b>10년 전</b><i>오늘의 뉴스</i></div><a class="logo" href="${up}">${esc(cfg.name)}</a><div class="ear"><b>매일 0시</b><i>발행</i></div></div></header>
 <nav class="chips">${chips}</nav>
@@ -114,7 +117,7 @@ ${body}
 <nav class="fnav"><a href="${up}about/">소개</a><a href="${up}editorial/">편집·출처 원칙</a><a href="${up}privacy/">개인정보처리방침</a><a href="${up}terms/">이용안내·저작권</a><a href="${up}contact/">문의·정정 요청</a><a href="${up}feed.xml">RSS</a></nav>
 <div>© ${cfg.published.slice(0, 4)} ${esc(cfg.name)}</div>
 </footer></div>
-<script src="${up}assets/app.js"></script></body></html>`;
+<script src="${up}assets/app.js?v=${ASSETV}"></script></body></html>`;
 }
 
 // 홈: 자바스크립트 없이도 최신 기사 쌍이 보이도록 사전 렌더링(app.js가 오늘 날짜 기준으로 다시 그린다)
@@ -233,7 +236,7 @@ for (const p of PAGES) {
 await write('404.html', layout({
   depth: 0, abs: true, title: `페이지를 찾을 수 없습니다 - ${cfg.name}`, desc: '요청하신 페이지가 없습니다.', canon: '/', noindex: true,
   body: `<div class="prose"><div class="kick">404</div><h2 class="ct">페이지를 찾을 수 없습니다</h2><p><a href="${BASEPATH}/">홈으로</a> 또는 <a href="${BASEPATH}/archive/">지난 기사</a>에서 찾아보세요.</p></div>`
-}).replace('<script src="' + BASEPATH + '/assets/app.js"></script>', ''));
+}).replace('<script src="' + BASEPATH + '/assets/app.js?v=' + ASSETV + '"></script>', ''));
 
 // sitemap / robots / rss / ads.txt / CNAME / .nojekyll
 const urls = ['/', '/archive/', ...PAGES.map(p => `/${p}/`), ...CATS.map(c => `/${c[1]}/`), ...articles.map(a => `/${a.date}/${a.slug}/`)];
