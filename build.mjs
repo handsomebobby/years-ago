@@ -79,7 +79,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
   const up = abs ? BASEPATH + '/' : '../'.repeat(depth);
   const chips = CATS.map(c => `<a href="${up}${c[1]}/">${c[0]}</a>`).join('') + `<a href="${up}archive/">전체</a>`;
   const full = canon ? SITE + canon : SITE + '/';
-  const og = ogImage ? SITE + '/img/' + ogImage : '';
+  const og = SITE + '/' + (ogImage || ('og/home.jpg?v=' + (dates[0] || '')));
   const adHead = ADS ? `\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(ADS.client)}" crossorigin="anonymous"></script>` : '';
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
@@ -88,8 +88,8 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
 <meta name="description" content="${esc(desc)}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <link rel="canonical" href="${full}">
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="${esc(cfg.name)}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${full}">${og ? `<meta property="og:image" content="${og}">` : ''}
-<meta name="twitter:card" content="${og ? 'summary_large_image' : 'summary'}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${full}"><meta property="og:image" content="${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${up}feed.xml">
 <link rel="stylesheet" href="${up}assets/style.css">${adHead}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head><body><div class="wrap">
@@ -160,7 +160,7 @@ ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span clas
 <div class="pn">${prev ? `<a href="../${prev.slug}/">‹ ${prev.cat}</a>` : '<span></span>'}${next ? `<a href="../${next.slug}/">${next.cat} ›</a>` : '<span></span>'}</div>
 </article>`;
   await write(`${a.date}/${a.slug}/index.html`, layout({
-    depth: 2, title: `${a.title} - ${cfg.name}`, desc: a.sub, canon: `/${a.date}/${a.slug}/`, body, ogImage: a.image, type: 'article', ld: jsonLdFor(a)
+    depth: 2, title: `${a.title} - ${cfg.name}`, desc: a.sub, canon: `/${a.date}/${a.slug}/`, body, ogImage: `og/${a.date}/${a.slug}.jpg`, type: 'article', ld: jsonLdFor(a)
   }));
 }
 

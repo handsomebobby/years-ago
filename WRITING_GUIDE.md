@@ -46,3 +46,8 @@
 - 주식(stock) 기사에는 build.mjs가 코스피·코스닥 최근 60거래일 종가 차트(SVG)와 시가총액 상위 10종목 표(종가·전일비·등락률)를 자동으로 붙인다. 데이터는 `src/market.json`의 `top[날짜]`와 `index`에 있어야 표시된다.
 - 새 날짜를 추가할 때마다 `tools/market_update.repl.js`를 Aside REPL에서 실행해(DATES, 휴장일이면 TRADE 지정) market.json을 갱신한 뒤 빌드한다. 종목 후보와 상장주식수는 `src/market_cands.json`.
 - 시총 순위는 종가 x 상장주식수 추정치다. 순위 경계(코스닥 9~12위)는 근소해 달라질 수 있다.
+
+## 공유(OG) 이미지 - 필수
+- 기사를 공유하면 '10년 전 날짜'가 크게 보이는 이미지(디자인 C)가 미리보기로 뜬다. 파일은 `og/{날짜}/{slug}.jpg`, 홈은 `og/home.jpg`.
+- 새 기사를 추가한 뒤 빌드 전에 `tools/og_render.repl.js`를 Aside REPL에서 실행해 빠진 이미지를 만든다(홈 이미지는 매번 오늘 날짜로 다시 만든다). 기존 이미지를 다시 만들려면 FORCE=true.
+- build.mjs는 og 폴더를 지우지 않으며, 이미지가 없으면 미리보기가 깨지므로 커밋에 og/ 를 반드시 포함한다.

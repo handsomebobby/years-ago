@@ -1,0 +1,39 @@
+// 공유(OG) 이미지 생성: Aside REPL에서 실행. og/{날짜}/{slug}.jpg 가 없으면 만들고, og/home.jpg 는 항상 최신 날짜로 다시 만든다.
+// 디자인 C: 어두운 사진 배경 + 왼쪽 위 '오늘 2026.MM.DD' 작게 + '10년 전' 알약 + 10년 전 날짜(2016.MM.DD) 크게 + 분야 태그와 제목.
+const ROOT = 'C:/Users/lunaplug/.aside/u/0/projects/years/years-ago';
+const FORCE = false; // true면 전부 다시 생성
+const content = JSON.parse(await fs.readFile(ROOT + '/src/content.json', 'utf8'));
+const cfg = JSON.parse(await fs.readFile(ROOT + '/src/site.config.json', 'utf8'));
+const SER = "'Noto Serif KR','Nanum Myeongjo',Batang,'Malgun Gothic',serif", SAN = "'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif";
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const exists = async f => !!(await fs.stat(f).catch(() => null));
+const dates = Object.keys(content.dates).sort().reverse();
+const jobs = [];
+for (const a of content.articles) jobs.push({ out: 'og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file });
+const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10), todayOld = (Number(kst.slice(0, 4)) - 10) + kst.slice(4);
+const hd = content.dates[todayOld] ? todayOld : dates[0], hero = content.articles.find(a => a.date === hd && a.cat === content.dates[hd].hero);
+jobs.push({ out: 'og/home.jpg', date: hd, tag: '', title: '오늘과 같은 날, 10년 전에는 어떤 일이 있었을까', img: hero.images[0].file, force: true });
+const pv = await openTab('about:blank'); await pv.setViewportSize({ width: 1200, height: 630 });
+let made = 0;
+for (const j of jobs) {
+  const outF = ROOT + '/' + j.out;
+  if (!FORCE && !j.force && await exists(outF)) continue;
+  const b64 = (await fs.readFile(ROOT + '/img/' + j.img)).toString('base64');
+  const y = Number(j.date.slice(0, 4)), md = j.date.slice(5).replace('-', '.');
+  const n = cfg.baseYear - y;
+  const html = '<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden}body{position:relative;background:#16120d;color:#fff;font-family:' + SAN + '}.t{font-family:' + SER + '}</style></head><body>' +
+    '<div style="position:absolute;inset:0;background:url(data:image/jpeg;base64,' + b64 + ') center/cover;opacity:.28"></div>' +
+    '<div style="position:absolute;left:56px;top:44px;font:900 34px ' + SER + ';letter-spacing:-.03em">그해 오늘</div>' +
+    '<div style="position:absolute;left:56px;top:140px;font:700 26px ' + SAN + ';color:#cfc8b6">오늘 <span style="font-size:34px;font-weight:800;color:#fff;margin-left:8px">' + cfg.baseYear + '.' + md + '</span></div>' +
+    '<div style="position:absolute;left:56px;top:196px;width:1088px;display:flex;align-items:center;gap:20px"><div style="flex:1;height:3px;background:#8a1c1c"></div><div style="font:900 26px ' + SAN + ';background:#8a1c1c;padding:6px 22px;border-radius:999px">' + n + '년 전</div><div style="width:0;height:0;border-left:16px solid #8a1c1c;border-top:10px solid transparent;border-bottom:10px solid transparent"></div></div>' +
+    '<div class="t" style="position:absolute;left:46px;top:222px;font-size:196px;font-weight:900;letter-spacing:-.05em;line-height:1.05">' + y + '.' + md + '</div>' +
+    '<div id="tt" class="t" style="position:absolute;left:56px;right:56px;bottom:44px;font-size:34px;font-weight:800;line-height:1.4;border-top:1px solid rgba(255,255,255,.35);padding-top:22px">' +
+    (j.tag ? '<span style="font:800 19px ' + SAN + ';background:#8a1c1c;padding:2px 12px;margin-right:12px;vertical-align:4px">' + esc(j.tag) + '</span>' : '') + esc(j.title) + '</div>' +
+    '<script>var e=document.getElementById("tt"),s=34;while(e.getBoundingClientRect().height>34*1.4*2+24&&s>22){s--;e.style.fontSize=s+"px";}<\/script></body></html>';
+  await pv.evaluate(p => { document.open(); document.write(p); document.close(); }, html);
+  await sleep(250);
+  await fs.mkdir(path.dirname(outF), { recursive: true });
+  await pv.screenshot({ path: outF }); made++;
+}
+await closeTab(pv);
+console.log('og images made:', made, 'of', jobs.length);
