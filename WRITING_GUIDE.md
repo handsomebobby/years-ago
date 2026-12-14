@@ -54,7 +54,9 @@
 
 ## 예약 공개 (가장 중요) - 미래 날짜 기사는 사이트에 올리지 않는다
 - 기사는 '10년 전 날짜'의 공개일 한국시간 0시에 노출돼야 한다(예: 2016-12-15 기사는 2026-12-15 0시). 하루 전에 만들어 두더라도 그 전에는 페이지·목록·sitemap·RSS·og 이미지 어디에도 나오면 안 된다.
-- 그래서 새 날짜 기사는 **git에 올라가지 않는 보관함 `queue/`** 에 둔다: `queue/content.json`({dates, articles}), `queue/img/`(사진), `queue/market.json`(주식 데이터, market_update 스니펫이 자동으로 여기에 쓴다), `queue/og/`(공유 이미지, og_render 스니펫이 자동으로 여기에 만든다).
-- 공개: `node tools/publish.mjs` 가 오늘 공개일 이하 날짜를 queue에서 src/content.json, img/, og/, src/market.json 으로 옮긴다. 이어서 `node build.mjs` -> commit -> push. 매일 0시(KST)에 예약 작업이 이 절차와 홈 og 이미지 갱신을 실행한다.
-- build.mjs에도 안전장치가 있어 오늘의 10년 전보다 미래 날짜는 빌드에서 제외된다. 그래도 미래 날짜를 src/content.json에 직접 넣지 말 것.
-- queue/ 는 이 컴퓨터에만 있다(.gitignore). 삭제하지 말 것.
+- 사이트는 GitHub Actions(.github/workflows/pages.yml)가 빌드·배포한다(Pages 소스 = GitHub Actions). 컴퓨터가 꺼져 있어도 서버가 매일 UTC 15시대(한국 0시대)에 여러 번 돌며 공개일이 된 기사를 공개한다. 푸시할 때도 돈다.
+- 새 날짜 기사는 **git에 평문으로 올리지 않고 보관함 `queue/`(gitignore)** 에 둔다: `queue/content.json`({dates, articles}), `queue/img/`(사진), `queue/market.json`(주식 데이터, market_update 스니펫이 자동으로 여기에 씀), `queue/og/`(공유 이미지: 기사별 og/{날짜}/{slug}.jpg + 홈용 og/home/{날짜}.jpg, og_render 스니펫이 자동 생성).
+- 보관함을 서버로 보내는 법: `node tools/queue_pack.mjs` 로 queue/ 를 암호화한 `queue.enc` 를 만들고 커밋·푸시한다(키는 로컬 `.queue_key`, 서버는 Actions 시크릿 QUEUE_KEY. 키 파일은 절대 커밋·출력하지 말 것). queue/ 내용이 바뀔 때마다 다시 pack 한다.
+- 서버 동작: queue.enc 복호화 -> `tools/publish.mjs`(공개일 이하를 src/content.json, img/, og/, src/market.json 으로 이동) -> `node build.mjs` -> 사이트 배포. build.mjs에는 오늘의 10년 전보다 미래 날짜를 빌드에서 빼는 안전장치(TODAY_OLD)도 있다. 공개 저장소의 src/content.json 에 미래 날짜를 직접 넣지 말 것.
+- 정리(가끔): 날짜가 지난 항목은 로컬에서 `git pull` -> `node tools/publish.mjs` -> 커밋 -> `node tools/queue_pack.mjs` -> 푸시하면 저장소 상태가 서버 결과와 맞춰지고 queue.enc도 작아진다. 안 해도 서버는 정상 동작한다.
+- 서버에는 브라우저가 없으므로 공유 이미지는 반드시 미리 만들어 queue/og 에 둔다(홈용 이미지 포함). queue/ 와 .queue_key 는 이 컴퓨터에만 있으니 삭제하지 말 것(키를 잃으면 queue.enc를 못 푼다).
