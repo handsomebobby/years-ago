@@ -78,6 +78,9 @@ footer{margin-top:34px;border-top:1px solid #1b1b1b;padding-top:12px;font-size:1
 .tri.one{display:block}.tri.one>div{border-right:0}.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 16px}
 .rl.one{margin-top:6px}.rl.one .sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible;gap:16px 12px}.rl.one .sc .cd{width:auto}
 @media (max-width:620px){.hlm{grid-template-columns:1fr}.rl.one .sc{grid-template-columns:1fr;gap:20px}.rl.one .sc .cd{width:auto}.rl.one .sc .cd img{height:200px}.rl.one .sc .cd .t{font-size:16px}}
+/* 홈 무한 스크롤 */
+.day+.day{margin-top:44px;padding-top:6px;border-top:3px double #1b1b1b}
+.more{text-align:center;font-size:12.5px;color:#6b6552;padding:26px 0 36px;line-height:1.7}.more a{text-decoration:underline;font-weight:700}
 /* 카드 이미지 날짜 배지 */
 .ph{position:relative;display:block;overflow:hidden}
 .ph .dt{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;background:rgba(20,15,5,.82);color:#fff;font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums;pointer-events:none}
