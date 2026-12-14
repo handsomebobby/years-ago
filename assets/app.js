@@ -21,7 +21,7 @@
       date = keys[0];
     }
     var yr = date.slice(0, 4);
-    var lb = exact ? (Y - parseInt(yr, 10)) + '년 전' : yr + '년';
+    var lb = (Y - parseInt(yr, 10)) + '년 전';
     function art(cat) { return D.articles.filter(function (a) { return a.date === date && a.cat === cat; })[0]; }
     function url(a) { return a.date + '/' + a.slug + '/'; }
     var m = D.dates[date], hd = art(m.hero);
