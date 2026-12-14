@@ -74,6 +74,7 @@ await fs.mkdir(path.join(ROOT, 'data'), { recursive: true });
 await fs.mkdir(path.join(ROOT, 'assets'), { recursive: true });
 await fs.copyFile(path.join(ROOT, 'src/style.css'), path.join(ROOT, 'assets/style.css'));
 await fs.copyFile(path.join(ROOT, 'src/app.js'), path.join(ROOT, 'assets/app.js'));
+await fs.cp(path.join(ROOT, 'src/fonts'), path.join(ROOT, 'assets/fonts'), { recursive: true });
 for (const f of await fs.readdir(path.join(ROOT, 'src/icons'))) await fs.copyFile(path.join(ROOT, 'src/icons', f), path.join(ROOT, f));
 await fs.writeFile(path.join(ROOT, 'site.webmanifest'), JSON.stringify({ name: cfg.name, short_name: cfg.name, start_url: BASEPATH + '/', display: 'standalone', background_color: '#f6f1e5', theme_color: '#f6f1e5', icons: [{ src: BASEPATH + '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: BASEPATH + '/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 await fs.writeFile(path.join(ROOT, 'data/articles.json'), JSON.stringify({
@@ -102,7 +103,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${BASEPATH}/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="${BASEPATH}/favicon-32.png"><link rel="apple-touch-icon" href="${BASEPATH}/apple-touch-icon.png"><link rel="manifest" href="${BASEPATH}/site.webmanifest"><meta name="theme-color" content="#f6f1e5">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${up}feed.xml">
-<link rel="stylesheet" href="${up}assets/style.css">${adHead}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+<link rel="preload" as="font" type="font/woff2" crossorigin href="${up}assets/fonts/ghserif-900.woff2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&display=swap"><link rel="stylesheet" href="${up}assets/style.css">${adHead}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head><body><div class="wrap">
 <header class="mast"><div class="mt"><div class="ear"><b>10년 전</b><i>오늘의 뉴스</i></div><a class="logo" href="${up}">${esc(cfg.name)}</a><div class="ear"><b>매일 0시</b><i>발행</i></div></div></header>
 <nav class="chips">${chips}</nav>
