@@ -1,4 +1,4 @@
-// 공유(OG) 이미지 생성: Aside REPL에서 실행. og/{날짜}/{slug}.jpg 가 없으면 만들고, og/home.jpg 는 항상 최신 날짜로 다시 만든다.
+// 공유(OG) 이미지 생성: Aside REPL에서 실행. og/{날짜}/{slug}.jpg 가 없으면 만들고, og/home/{날짜}.jpg(홈용)도 만든다. 이미 있는 파일은 건너뛴다.
 // 디자인 C: 어두운 사진 배경 + 왼쪽 위 '오늘 2026.MM.DD' 작게 + '10년 전' 알약 + 10년 전 날짜(2016.MM.DD) 크게 + 분야 태그와 제목.
 const ROOT = 'C:/Users/lunaplug/.aside/u/0/projects/years/years-ago';
 const FORCE = false; // true면 전부 다시 생성
@@ -10,11 +10,14 @@ const exists = async f => !!(await fs.stat(f).catch(() => null));
 const dates = Object.keys(content.dates).sort().reverse();
 const jobs = [];
 for (const a of content.articles) jobs.push({ out: 'og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file });
-const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10), todayOld = (Number(kst.slice(0, 4)) - 10) + kst.slice(4);
 // 보관함(queue)의 미래 날짜 기사 이미지는 queue/og 에 만든다(공개일에 publish.mjs가 og/ 로 옮김)
-if (await exists(ROOT + '/queue/content.json')) { const qc = JSON.parse(await fs.readFile(ROOT + '/queue/content.json', 'utf8')); for (const a of qc.articles) jobs.push({ out: 'queue/og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file }); }
-const hd = content.dates[todayOld] ? todayOld : dates[0], hero = content.articles.find(a => a.date === hd && a.cat === content.dates[hd].hero);
-jobs.push({ out: 'og/home.jpg', date: hd, tag: '', title: '오늘과 같은 날, 10년 전에는 어떤 일이 있었을까', img: hero.images[0].file, force: true });
+const qc0 = (await exists(ROOT + '/queue/content.json')) ? JSON.parse(await fs.readFile(ROOT + '/queue/content.json', 'utf8')) : null;
+if (qc0) for (const a of qc0.articles) jobs.push({ out: 'queue/og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file });
+// 홈 공유 이미지는 날짜별로 미리 만든다(og/home/{날짜}.jpg, 보관함 날짜는 queue/og/home/). 서버(GitHub Actions)에는 브라우저가 없어서 미리 만들어 둬야 한다.
+const heroOf = (c, d) => c.articles.find(a => a.date === d && a.cat === c.dates[d].hero);
+const HOMET = '오늘과 같은 날, 10년 전에는 어떤 일이 있었을까';
+for (const d of Object.keys(content.dates)) { const h = heroOf(content, d); if (h) jobs.push({ out: 'og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: h.images[0].file }); }
+if (qc0) for (const d of Object.keys(qc0.dates)) { const h = heroOf(qc0, d); if (h) jobs.push({ out: 'queue/og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: h.images[0].file }); }
 const pv = await openTab('about:blank'); await pv.setViewportSize({ width: 1200, height: 630 });
 let made = 0;
 for (const j of jobs) {

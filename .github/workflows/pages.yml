@@ -1,0 +1,50 @@
+name: Build and deploy (daily 0:00 KST publish)
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 한국시간 0시 = UTC 15시. 스케줄 지연에 대비해 여러 번 실행한다(공개일이 되기 전 실행은 영향 없음).
+    - cron: '0,10,20,30,45 15 * * *'
+    - cron: '10,40 16 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack queued (embargoed) content
+        env:
+          QUEUE_KEY: ${{ secrets.QUEUE_KEY }}
+        run: |
+          if [ -f queue.enc ] && [ -n "$QUEUE_KEY" ]; then node tools/queue_unpack.mjs || echo "::warning::queue unpack failed"; else echo "no queue or key"; fi
+      - name: Publish due dates
+        run: node tools/publish.mjs
+      - name: Build
+        run: node build.mjs
+      - name: Assemble site
+        run: |
+          mkdir _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' --exclude='src' --exclude='tools' --exclude='queue' --exclude='queue.enc' --exclude='.queue_key' --exclude='node_modules' --exclude='*.md' --exclude='build.mjs' --exclude='.gitignore' ./ _site/
+          ls _site | head -50
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

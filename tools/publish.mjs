@@ -32,6 +32,8 @@ if (await exists(path.join(Q, 'content.json'))) {
     }
     const qo = path.join(Q, 'og', d);
     if (await exists(qo)) { await fs.mkdir(path.join(ROOT, 'og'), { recursive: true }); await fs.rm(path.join(ROOT, 'og', d), { recursive: true, force: true }); await fs.rename(qo, path.join(ROOT, 'og', d)); }
+    const qh = path.join(Q, 'og', 'home', d + '.jpg');
+    if (await exists(qh)) { await fs.mkdir(path.join(ROOT, 'og', 'home'), { recursive: true }); await fs.rename(qh, path.join(ROOT, 'og', 'home', d + '.jpg')); }
     published.push(d);
   }
   // 날짜 오름차순 정렬 유지(보기 좋게)

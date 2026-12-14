@@ -87,7 +87,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
   const up = abs ? BASEPATH + '/' : '../'.repeat(depth);
   const chips = CATS.map(c => `<a href="${up}${c[1]}/">${c[0]}</a>`).join('') + `<a href="${up}archive/">전체</a>`;
   const full = canon ? SITE + canon : SITE + '/';
-  const og = SITE + '/' + (ogImage || ('og/home.jpg?v=' + (dates[0] || '')));
+  const og = SITE + '/' + (ogImage || ('og/home/' + (dates[0] || '') + '.jpg'));
   const adHead = ADS ? `\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(ADS.client)}" crossorigin="anonymous"></script>` : '';
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
