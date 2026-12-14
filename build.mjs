@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'src/site.config.json'), 'utf8'));
 const content = JSON.parse(await fs.readFile(path.join(ROOT, 'src/content.json'), 'utf8'));
-const CATS = [['국내', 'domestic'], ['세계', 'world'], ['사회', 'society'], ['경제', 'economy'], ['주식', 'stock'], ['부동산', 'realestate'], ['정치', 'politics'], ['문화', 'culture']];
+const CATS = [['국내', 'domestic'], ['세계', 'world'], ['정치', 'politics'], ['사회', 'society'], ['경제', 'economy'], ['금융', 'finance'], ['산업', 'industry'], ['주식', 'stock'], ['부동산', 'realestate'], ['IT/과학', 'tech'], ['문화', 'culture']];
 const SITE = (cfg.domain ? 'https://' + cfg.domain : cfg.url).replace(/\/$/, '');
 import crypto from 'node:crypto';
 const ASSETV = ['style.css', 'app.js'].map(f => crypto.createHash('md5').update(fsSync.readFileSync(new URL('./src/' + f, import.meta.url))).digest('hex').slice(0, 6)).join('');
@@ -113,7 +113,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
 ${body}
 <footer>
 <div>${esc(cfg.name)} · 10년 전 오늘의 뉴스를 다시 읽습니다. 당시 보도와 공개 자료를 바탕으로 정리한 기록이며, 수치와 표현은 해당 시점 기준입니다.</div>
-<div>사진은 퍼블릭 도메인·CC0 또는 CC BY·CC BY-SA 등 자유 이용 허락 자료이며, 출처는 각 사진 아래에 표기합니다. 행사 당일 촬영이 아닌 사진은 ‘자료사진’으로 표기합니다. 주식·부동산 기사는 투자 권유가 아닙니다.</div>
+<div>사진은 퍼블릭 도메인·CC0 또는 CC BY·CC BY-SA 등 자유 이용 허락 자료이며, 출처는 각 사진 아래에 표기합니다. 행사 당일 촬영이 아닌 사진은 ‘자료사진’으로 표기합니다. 주식·부동산·금융 기사는 투자 권유가 아닙니다.</div>
 <nav class="fnav"><a href="${up}about/">소개</a><a href="${up}editorial/">편집·출처 원칙</a><a href="${up}privacy/">개인정보처리방침</a><a href="${up}terms/">이용안내·저작권</a><a href="${up}contact/">문의·정정 요청</a><a href="${up}feed.xml">RSS</a></nav>
 <div>© ${cfg.published.slice(0, 4)} ${esc(cfg.name)}</div>
 </footer></div>
@@ -142,7 +142,7 @@ function homeStatic() {
 }
 await write('index.html', layout({
   depth: 0, title: `${cfg.name} - ${cfg.tagline}`,
-  desc: '10년 전 오늘 어떤 일이 있었을까. 그날의 국내·세계·사회·경제·주식·부동산·정치·문화 기사를 모아 봅니다.',
+  desc: '10년 전 오늘 어떤 일이 있었을까. 그날의 국내·세계·정치·사회·경제·금융·산업·주식·부동산·IT/과학·문화 기사를 모아 봅니다.',
   canon: '/', body: `<main id="home">${homeStatic()}</main>`,
   ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.name, url: SITE + '/', inLanguage: 'ko' }
 }));
@@ -198,7 +198,7 @@ const contactLine = cfg.contactEmail ? `이메일 <a href="mailto:${esc(cfg.cont
 const prose = (kick, h, inner) => `<div class="prose"><div class="kick">${kick}</div><h2 class="ct">${h}</h2>${inner}</div>`;
 const info = {
   about: ['소개', `${esc(cfg.name)}는`, `${esc(cfg.name)}는 오늘과 같은 날짜, 10년 전에 어떤 일이 있었는지 다시 읽는 뉴스 기록입니다.`, `<p>매일 한국시간 0시에 그날의 10년 전 기사가 홈에 올라옵니다. 같은 날 여러 분야의 기사를 모아 읽으면 그때의 숫자와 분위기를 한눈에 볼 수 있습니다.</p>
-<h2>무엇을 다루나요</h2><p>국내·세계·사회·경제·주식·부동산·정치·문화 여덟 분야를 다룹니다. 날짜마다 분야별 기사 한 편씩, 하루 8편이 쌓입니다. 증시가 쉬는 날에는 직전 거래일 마감 기준으로 정리하고 휴장이라는 사실을 기사에 밝힙니다.</p>
+<h2>무엇을 다루나요</h2><p>국내·세계·정치·사회·경제·금융·산업·주식·부동산·IT/과학·문화 열한 분야를 다룹니다. 날짜마다 분야별 기사 한 편씩, 하루 11편이 쌓입니다. 증시가 쉬는 날에는 직전 거래일 마감 기준으로 정리하고 휴장이라는 사실을 기사에 밝힙니다.</p>
 <h2>어떻게 만드나요</h2><p>당시 언론 보도와 정부·공공기관의 공개 통계를 확인해 사실만 추려 직접 서술합니다. 보도마다 수치가 다르면 모두 적고, 확인되지 않은 내용은 쓰지 않습니다. 작성 방식과 점검 절차는 <a href="../editorial/">편집·출처 원칙</a>에, 사진 이용 기준은 <a href="../terms/">이용안내·저작권</a>에 있습니다.</p>
 <h2>정정과 문의</h2><p>잘못된 내용이나 사진 권리 문제는 <a href="../contact/">문의·정정 요청</a>으로 알려 주세요. 확인 후 고치고, 중요한 수정은 기사에 정정 사실을 표시합니다.</p>
 <h2>광고와 수익</h2><p>이 사이트는 운영비를 충당하기 위해 광고를 게재할 수 있습니다. 광고는 ‘광고’ 표시로 기사와 구분하며, 광고주가 기사 내용에 영향을 주지 않습니다. 자세한 내용은 <a href="../privacy/">개인정보처리방침</a>을 참고하세요.</p>`],
@@ -207,7 +207,7 @@ const info = {
 <h2>출처 표기</h2><p>각 기사 하단에 참고한 매체와 기관을 적습니다. 기준일은 기사 상단에 표시하며, 기사 속 수치는 그 시점의 것입니다.</p>
 <h2>사진</h2><p>퍼블릭 도메인, CC0, CC BY, CC BY-SA 등 상업적 이용이 허용된 자유 이용 사진만 사용합니다. 작가와 라이선스는 사진 아래에 표기하고, 행사 당일 사진이 아니면 ‘자료사진’이라고 밝힙니다. 인물 사진은 가급적 쓰지 않습니다.</p>
 <h2>정정 정책</h2><p>오류가 확인되면 즉시 고칩니다. 수치·사실을 바꾸는 중요한 수정은 기사 하단에 정정 내용을 남깁니다. 요청은 <a href="../contact/">문의·정정 요청</a>으로 받습니다.</p>
-<h2>독립성과 광고</h2><p>광고주나 후원자가 기사 내용에 관여하지 않습니다. 광고는 ‘광고’ 표시로 기사와 구분합니다. 주식·부동산 기사는 당시 상황의 기록이며 투자 권유가 아닙니다.</p>`],
+<h2>독립성과 광고</h2><p>광고주나 후원자가 기사 내용에 관여하지 않습니다. 광고는 ‘광고’ 표시로 기사와 구분합니다. 주식·부동산·금융 기사는 당시 상황의 기록이며 투자 권유가 아닙니다.</p>`],
   privacy: ['정책', '개인정보처리방침', `${esc(cfg.name)} 개인정보처리방침`, `<p>${esc(cfg.name)}(이하 ‘사이트’)는 이용자의 개인정보를 소중히 다루며 「개인정보 보호법」 등 관련 법령을 지킵니다. 시행일: ${cfg.published}.</p>
 <h2>1. 직접 수집하는 개인정보</h2><p>사이트는 회원가입, 댓글, 구독 신청 기능이 없으며 이용자의 개인정보를 직접 수집하지 않습니다. 문의를 보내시는 경우 연락 수단(이메일 등)과 문의 내용만 응대 목적으로 사용하고, 처리 후 지체 없이 파기합니다.</p>
 <h2>2. 자동으로 수집되는 정보</h2><p>사이트는 GitHub Pages를 통해 제공됩니다. 서비스 제공 과정에서 호스팅 사업자(GitHub, Inc.)가 접속 기록(IP 주소, 브라우저 정보, 접속 시각 등)을 처리할 수 있으며, 자세한 내용은 <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보 처리방침</a>을 따릅니다.</p>
@@ -221,7 +221,7 @@ const info = {
 <h2>사진의 권리</h2><p>사진은 각 작가의 저작물이며 CC0, CC BY, CC BY-SA 또는 퍼블릭 도메인 조건에 따라 사용합니다. 사진을 다시 쓰려면 사진 아래 표기된 작가와 라이선스 조건을 따라야 합니다.</p>
 <h2>사실 정보와 인용</h2><p>사실 자체는 저작권의 보호 대상이 아니지만, 참고한 매체와 기관은 기사 하단에 밝힙니다. 따옴표 안의 발언은 당시 보도에서 가져온 것입니다.</p>
 <h2>저작권 침해 신고</h2><p>사이트의 콘텐츠가 권리를 침해한다고 생각하시면 <a href="../contact/">문의·정정 요청</a>으로 해당 페이지 주소, 권리자 정보, 침해 내용을 알려 주세요. 확인되는 대로 신속히 수정하거나 삭제합니다.</p>
-<h2>면책</h2><p>정확성을 위해 노력하지만 모든 내용의 완전성을 보증하지는 않습니다. 주식·부동산·경제 기사는 당시 상황의 기록이며 투자나 거래를 권유하지 않습니다. 이 정보를 바탕으로 한 판단과 결과에 대한 책임은 이용자 본인에게 있습니다.</p>`],
+<h2>면책</h2><p>정확성을 위해 노력하지만 모든 내용의 완전성을 보증하지는 않습니다. 주식·부동산·금융·경제 기사는 당시 상황의 기록이며 투자나 거래를 권유하지 않습니다. 이 정보를 바탕으로 한 판단과 결과에 대한 책임은 이용자 본인에게 있습니다.</p>`],
   contact: ['문의', '문의·정정 요청', '기사 오류 제보, 정정 요청, 저작권·광고·제휴 문의를 받습니다.', `<p>${contactLine}로 알려 주세요.</p>
 <h2>정정 요청</h2><p>해당 기사 주소, 틀린 부분, 바른 내용과 근거 자료를 함께 보내 주시면 확인 후 고칩니다.</p>
 <h2>저작권 신고</h2><p>권리자임을 알 수 있는 정보와 해당 페이지 주소, 침해 내용을 보내 주세요. 확인 후 신속히 조치합니다.</p>
