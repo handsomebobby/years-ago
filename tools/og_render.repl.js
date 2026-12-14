@@ -11,6 +11,8 @@ const dates = Object.keys(content.dates).sort().reverse();
 const jobs = [];
 for (const a of content.articles) jobs.push({ out: 'og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file });
 const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10), todayOld = (Number(kst.slice(0, 4)) - 10) + kst.slice(4);
+// 보관함(queue)의 미래 날짜 기사 이미지는 queue/og 에 만든다(공개일에 publish.mjs가 og/ 로 옮김)
+if (await exists(ROOT + '/queue/content.json')) { const qc = JSON.parse(await fs.readFile(ROOT + '/queue/content.json', 'utf8')); for (const a of qc.articles) jobs.push({ out: 'queue/og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file }); }
 const hd = content.dates[todayOld] ? todayOld : dates[0], hero = content.articles.find(a => a.date === hd && a.cat === content.dates[hd].hero);
 jobs.push({ out: 'og/home.jpg', date: hd, tag: '', title: '오늘과 같은 날, 10년 전에는 어떤 일이 있었을까', img: hero.images[0].file, force: true });
 const pv = await openTab('about:blank'); await pv.setViewportSize({ width: 1200, height: 630 });
@@ -18,7 +20,8 @@ let made = 0;
 for (const j of jobs) {
   const outF = ROOT + '/' + j.out;
   if (!FORCE && !j.force && await exists(outF)) continue;
-  const b64 = (await fs.readFile(ROOT + '/img/' + j.img)).toString('base64');
+  const imgF = (j.out.startsWith('queue/') && await exists(ROOT + '/queue/img/' + j.img)) ? ROOT + '/queue/img/' + j.img : ROOT + '/img/' + j.img;
+  const b64 = (await fs.readFile(imgF)).toString('base64');
   const y = Number(j.date.slice(0, 4)), md = j.date.slice(5).replace('-', '.');
   const n = cfg.baseYear - y;
   const html = '<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden}body{position:relative;background:#16120d;color:#fff;font-family:' + SAN + '}.t{font-family:' + SER + '}</style></head><body>' +

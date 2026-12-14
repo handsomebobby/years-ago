@@ -16,6 +16,11 @@ const dateKo = d => { const [y, m, dd] = d.split('-').map(Number); return `${y}�
 const ago = d => `${cfg.baseYear - Number(d.slice(0, 4))}년 전`;
 // 카드 이미지 위에 얹는 '10년 전 + 날짜' 배지
 const dateBadge = d => `<span class="dt"><b>${ago(d)}</b>${d.replace(/-/g, '.')}</span>`;
+// 예약 공개 안전장치: 한국시간 오늘의 10년 전 날짜보다 미래인 날짜는 절대 사이트에 내보내지 않는다(테스트: TODAY_OLD=YYYY-MM-DD 환경변수)
+const kstNow = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+const TODAY_OLD = process.env.TODAY_OLD || ((Number(kstNow.slice(0, 4)) - 10) + kstNow.slice(4));
+content.articles = content.articles.filter(a => a.date <= TODAY_OLD);
+for (const k of Object.keys(content.dates)) if (k > TODAY_OLD) delete content.dates[k];
 const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, caption: a.images[0].caption }));
 const dates = Object.keys(content.dates).sort().reverse();
 const byDate = d => CATS.map(c => articles.find(a => a.date === d && a.cat === c[0])).filter(Boolean);
@@ -62,7 +67,8 @@ function marketBlock(date) {
   return `<section class="mkt"><h3 class="mh">지수 차트와 시가총액 상위 종목 <span>${tdKo} 종가 기준${td !== date ? ' (휴장일에 따라 직전 거래일)' : ''}</span></h3><div class="chs">${chartSvg('KOSPI', td)}${chartSvg('KOSDAQ', td)}</div><div class="tps">${topTable('코스피', t.KOSPI)}${topTable('코스닥', t.KOSDAQ)}</div><p class="mn">시가총액 순위는 해당일 종가에 상장주식수를 고려해 산출한 추정치이며, 우선주는 별도 종목으로 집계했습니다. 종가·등락은 증권사 시세 자료 기준이며, 투자 권유가 아닙니다.</p></section>`;
 }
 
-// 빌드 결과 정리
+// 빌드 결과 정리(날짜 폴더는 전부 지우고 공개된 날짜만 다시 만든다)
+for (const e of await fs.readdir(ROOT)) if (/^\d{4}-\d{2}-\d{2}$/.test(e)) await fs.rm(path.join(ROOT, e), { recursive: true, force: true });
 for (const d of [...dates, ...CATS.map(c => c[1]), 'archive', ...PAGES, 'data', 'assets']) await fs.rm(path.join(ROOT, d), { recursive: true, force: true });
 await fs.mkdir(path.join(ROOT, 'data'), { recursive: true });
 await fs.mkdir(path.join(ROOT, 'assets'), { recursive: true });

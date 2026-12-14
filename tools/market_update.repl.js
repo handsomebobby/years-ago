@@ -6,7 +6,10 @@ const DATES = ['2016-12-16'];            // 새 기사 날짜. 휴장일이면 T
 const TRADE = {};                         // 예: {'2016-12-17':'2016-12-16'}
 const HD = { Referer: 'https://finance.daum.net/quotes/A005930', 'User-Agent': 'Mozilla/5.0' };
 const cands = JSON.parse(await fs.readFile(ROOT + '/src/market_cands.json', 'utf8'));
-const market = JSON.parse(await fs.readFile(ROOT + '/src/market.json', 'utf8'));
+// 미래 날짜는 queue/(git 제외 보관함)에 쌓고, tools/publish.mjs가 공개일에 src/market.json 으로 옮긴다
+const MQ = ROOT + '/queue/market.json';
+await fs.mkdir(ROOT + '/queue', { recursive: true });
+const market = JSON.parse(await fs.readFile((await fs.stat(MQ).catch(() => null)) ? MQ : ROOT + '/src/market.json', 'utf8'));
 const last = DATES.map(d => TRADE[d] || d).sort().at(-1);
 for (const c of cands) {
   c.days = {};
@@ -31,5 +34,5 @@ for (const d of DATES) {
       .map(c => ({ code: c.code, name: c.name, close: c.days[td][0], chg: c.days[td][1], rate: Math.round(c.days[td][2] * 10000) / 100 }));
   }
 }
-await fs.writeFile(ROOT + '/src/market.json', JSON.stringify(market));
+await fs.writeFile(MQ, JSON.stringify(market));
 console.log(DATES.map(d => d + ' ' + market.top[d].KOSPI[0].name + ' ' + market.top[d].KOSPI[0].close + ' / ' + market.top[d].KOSDAQ[0].name).join('\n'));

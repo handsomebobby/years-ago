@@ -51,3 +51,10 @@
 - 기사를 공유하면 '10년 전 날짜'가 크게 보이는 이미지(디자인 C)가 미리보기로 뜬다. 파일은 `og/{날짜}/{slug}.jpg`, 홈은 `og/home.jpg`.
 - 새 기사를 추가한 뒤 빌드 전에 `tools/og_render.repl.js`를 Aside REPL에서 실행해 빠진 이미지를 만든다(홈 이미지는 매번 오늘 날짜로 다시 만든다). 기존 이미지를 다시 만들려면 FORCE=true.
 - build.mjs는 og 폴더를 지우지 않으며, 이미지가 없으면 미리보기가 깨지므로 커밋에 og/ 를 반드시 포함한다.
+
+## 예약 공개 (가장 중요) - 미래 날짜 기사는 사이트에 올리지 않는다
+- 기사는 '10년 전 날짜'의 공개일 한국시간 0시에 노출돼야 한다(예: 2016-12-15 기사는 2026-12-15 0시). 하루 전에 만들어 두더라도 그 전에는 페이지·목록·sitemap·RSS·og 이미지 어디에도 나오면 안 된다.
+- 그래서 새 날짜 기사는 **git에 올라가지 않는 보관함 `queue/`** 에 둔다: `queue/content.json`({dates, articles}), `queue/img/`(사진), `queue/market.json`(주식 데이터, market_update 스니펫이 자동으로 여기에 쓴다), `queue/og/`(공유 이미지, og_render 스니펫이 자동으로 여기에 만든다).
+- 공개: `node tools/publish.mjs` 가 오늘 공개일 이하 날짜를 queue에서 src/content.json, img/, og/, src/market.json 으로 옮긴다. 이어서 `node build.mjs` -> commit -> push. 매일 0시(KST)에 예약 작업이 이 절차와 홈 og 이미지 갱신을 실행한다.
+- build.mjs에도 안전장치가 있어 오늘의 10년 전보다 미래 날짜는 빌드에서 제외된다. 그래도 미래 날짜를 src/content.json에 직접 넣지 말 것.
+- queue/ 는 이 컴퓨터에만 있다(.gitignore). 삭제하지 말 것.
