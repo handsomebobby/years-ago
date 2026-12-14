@@ -78,6 +78,13 @@ footer{margin-top:34px;border-top:1px solid #1b1b1b;padding-top:12px;font-size:1
 .tri.one{display:block}.tri.one>div{border-right:0}.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 16px}
 .rl.one{margin-top:6px}.rl.one .sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible;gap:16px 12px}.rl.one .sc .cd{width:auto}
 @media (max-width:620px){.hlm{grid-template-columns:1fr}.rl.one .sc{grid-template-columns:1fr;gap:20px}.rl.one .sc .cd{width:auto}.rl.one .sc .cd img{height:200px}.rl.one .sc .cd .t{font-size:16px}}
+/* 카드 이미지 날짜 배지 */
+.ph{position:relative;display:block;overflow:hidden}
+.ph .dt{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;background:rgba(20,15,5,.82);color:#fff;font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums;pointer-events:none}
+.ph .dt b{font-family:system-ui,"Malgun Gothic",sans-serif;font-size:11px;font-weight:800;letter-spacing:0;background:#8a1c1c;color:#fff;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.cd2 .ph{margin:8px 0}.cd2 .ph img{margin:0}
+.cd2 .ph .dt{font-size:24px;padding:6px 12px 6px 8px}.cd2 .ph .dt b{font-size:12px}
+@media (max-width:620px){.ph .dt{font-size:22px}.ph .dt b{font-size:12px}}
 /* share */
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px;font-size:13px}
 .share .sl{font-size:12px;font-weight:800;color:#6b6552;margin-right:4px}

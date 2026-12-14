@@ -14,6 +14,8 @@ const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dateKo = d => { const [y, m, dd] = d.split('-').map(Number); return `${y}년 ${m}월 ${dd}일 ${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]}요일`; };
 const ago = d => `${cfg.baseYear - Number(d.slice(0, 4))}년 전`;
+// 카드 이미지 위에 얹는 '10년 전 + 날짜' 배지
+const dateBadge = d => `<span class="dt"><b>${ago(d)}</b>${d.replace(/-/g, '.')}</span>`;
 const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, caption: a.images[0].caption }));
 const dates = Object.keys(content.dates).sort().reverse();
 const byDate = d => CATS.map(c => articles.find(a => a.date === d && a.cat === c[0])).filter(Boolean);
@@ -122,7 +124,7 @@ function homeStatic() {
     `<div class="yr">${l} · ${d.replace(/-/g, '.')}</div><div class="stg">${m.stats.map(s => `<div><div class="lb">${esc(s[0])}</div><div class="nm">${esc(s[1])}</div></div>`).join('')}</div><div class="hh ser">${esc(m.headline)}</div></div></div>` + adUnit(ADS && ADS.slotHome);
   h += '<div class="sec">카테고리별 기사</div>';
   h += `<section class="rl one b"><div class="sc">` +
-    CATS.map(c => art(d, c[0])).filter(Boolean).map(a => `<a class="cd" href="${url(a)}"><img src="img/${esc(a.image)}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><div class="t"><span class="tg">${a.cat}</span> ${esc(a.title)}</div></a>`).join('') + '</div></section>';
+    CATS.map(c => art(d, c[0])).filter(Boolean).map(a => `<a class="cd" href="${url(a)}"><span class="ph"><img src="img/${esc(a.image)}" alt="${esc(a.cat)} 기사 사진" loading="lazy">${dateBadge(a.date)}</span><div class="t"><span class="tg">${a.cat}</span> ${esc(a.title)}</div></a>`).join('') + '</div></section>';
   return h;
 }
 await write('index.html', layout({
@@ -167,7 +169,7 @@ ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span clas
 // 카테고리
 for (const [name, slug] of CATS) {
   const list = articles.filter(a => a.cat === name).sort((x, y) => (x.date < y.date ? 1 : -1));
-  const body = `<div class="kick">카테고리</div><h2 class="ct">${name}</h2><div class="two">${list.map(a => `<a class="cd2" href="../${a.date}/${a.slug}/"><div class="yr">${ago(a.date)} · ${a.date.slice(0, 4)}</div><img src="../img/${a.image}" alt="" loading="lazy"><h3>${esc(a.title)}</h3><div class="sb">${esc(a.sub)}</div></a>`).join('')}</div>`;
+  const body = `<div class="kick">카테고리</div><h2 class="ct">${name}</h2><div class="two">${list.map(a => `<a class="cd2" href="../${a.date}/${a.slug}/"><div class="yr">${ago(a.date)} · ${a.date.slice(0, 4)}</div><span class="ph"><img src="../img/${a.image}" alt="" loading="lazy">${dateBadge(a.date)}</span><h3>${esc(a.title)}</h3><div class="sb">${esc(a.sub)}</div></a>`).join('')}</div>`;
   await write(`${slug}/index.html`, layout({ depth: 1, title: `${name} - ${cfg.name}`, desc: `${name} 분야의 10년 전 오늘 기사 모음`, canon: `/${slug}/`, body }));
 }
 

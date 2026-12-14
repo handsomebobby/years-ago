@@ -63,7 +63,7 @@
     if (D.ads && D.ads.slotHome) html += '<div class="adslot"><div class="adlb">광고</div><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(D.ads.client) + '" data-ad-slot="' + esc(D.ads.slotHome) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
     html += '<div class="sec">카테고리별 기사</div><section class="rl one b"><div class="sc">' +
       D.cats.map(function (c) { return art(c[0]); }).filter(Boolean).map(function (a) {
-        return '<a class="cd" href="' + url(a) + '"><img src="img/' + esc(a.image) + '" alt="' + esc(a.cat) + ' 기사 사진" loading="lazy"><div class="t"><span class="tg">' + a.cat + '</span> ' + esc(a.title) + '</div></a>';
+        return '<a class="cd" href="' + url(a) + '"><span class="ph"><img src="img/' + esc(a.image) + '" alt="' + esc(a.cat) + ' 기사 사진" loading="lazy"><span class="dt"><b>' + (Y - parseInt(a.date.slice(0, 4), 10)) + '년 전</b>' + a.date.replace(/-/g, '.') + '</span></span><div class="t"><span class="tg">' + a.cat + '</span> ' + esc(a.title) + '</div></a>';
       }).join('') + '</div></section>';
     root.innerHTML = html;
     if (D.ads && D.ads.slotHome) { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} }
