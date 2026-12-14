@@ -17,6 +17,17 @@ const ago = d => `${cfg.baseYear - Number(d.slice(0, 4))}년 전`;
 const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, caption: a.images[0].caption }));
 const dates = Object.keys(content.dates).sort().reverse();
 const byDate = d => CATS.map(c => articles.find(a => a.date === d && a.cat === c[0])).filter(Boolean);
+// 공유 버튼: 링크는 JS 없이도 동작, 복사·기기 공유는 app.js가 처리
+const shareBar = (a, pos) => {
+  const u = `${SITE}/${a.date}/${a.slug}/`, eu = encodeURIComponent(u), et = encodeURIComponent(`${a.title} - ${cfg.name}`);
+  return `<div class="share" data-url="${esc(u)}" data-title="${esc(a.title)}" data-text="${esc(a.sub)}"><span class="sl">${pos === 'top' ? '공유' : '이 기사 공유하기'}</span>` +
+    `<button type="button" class="sb-native" hidden>공유</button>` +
+    `<button type="button" class="sb-copy">링크 복사</button>` +
+    `<a href="https://share.naver.com/web/shareView?url=${eu}&title=${et}" target="_blank" rel="noopener">네이버</a>` +
+    `<a href="https://twitter.com/intent/tweet?url=${eu}&text=${et}" target="_blank" rel="noopener">X</a>` +
+    `<a href="https://www.facebook.com/sharer/sharer.php?u=${eu}" target="_blank" rel="noopener">페이스북</a>` +
+    `<span class="sm" role="status" aria-live="polite"></span></div>`;
+};
 const PAGES = ['about', 'editorial', 'privacy', 'terms', 'contact'];
 const market = JSON.parse(await fs.readFile(path.join(ROOT, 'src/market.json'), 'utf8'));
 const fmt = n => Number(n).toLocaleString('en-US');
@@ -137,11 +148,13 @@ for (const a of articles) {
 <h1>${esc(a.title)}</h1>
 <p class="sub">${esc(a.sub)}</p>
 <div class="by">${esc(cfg.name)} · 기준일 ${a.date.replace(/-/g, '.')} · <a href="../../editorial/">작성·출처 원칙</a></div>
+${shareBar(a, 'top')}
 <div class="nums">${a.nums.map(n => `<div><b>${esc(n[0])}</b><span>${esc(n[1])}</span></div>`).join('')}</div>
 ${a.images.map(im => `<figure><img src="../../img/${im.file}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><figcaption>${esc(im.caption)}</figcaption></figure>`).join('')}
 ${parasHtml}
 ${a.cat === '주식' ? marketBlock(a.date) : ''}
 <div class="src">출처: ${esc(a.sources)}</div>
+${shareBar(a, 'bottom')}
 ${adUnit(ADS && ADS.slotArticle)}
 ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span class="yr">같은 분야, ${ago(other.date)} (${other.date.slice(0, 4)})</span><b>${esc(other.title)}</b></a>` : ''}
 <div class="pn">${prev ? `<a href="../${prev.slug}/">‹ ${prev.cat}</a>` : '<span></span>'}${next ? `<a href="../${next.slug}/">${next.cat} ›</a>` : '<span></span>'}</div>

@@ -1,4 +1,25 @@
 (function () {
+  // 기사 공유 버튼
+  document.querySelectorAll('.share').forEach(function (box) {
+    var url = box.getAttribute('data-url'), title = box.getAttribute('data-title'), text = box.getAttribute('data-text');
+    var msg = box.querySelector('.sm');
+    var say = function (t) { msg.textContent = t; clearTimeout(box._t); box._t = setTimeout(function () { msg.textContent = ''; }, 2200); };
+    var nat = box.querySelector('.sb-native');
+    if (navigator.share) {
+      nat.hidden = false;
+      nat.addEventListener('click', function () { navigator.share({ title: title, text: text, url: url }).catch(function () {}); });
+    }
+    box.querySelector('.sb-copy').addEventListener('click', function () {
+      var done = function () { say('링크를 복사했습니다'); };
+      var fallback = function () {
+        var ta = document.createElement('textarea'); ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { say(url); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
+    });
+  });
   var root = document.getElementById('home');
   if (!root) return;
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
