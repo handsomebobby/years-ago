@@ -23,6 +23,9 @@ const dateBadge = d => `<span class="dt"><b>${ago(d)}</b>${d.replace(/-/g, '.')}
 const kstNow = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const TODAY_OLD = process.env.TODAY_OLD || ((Number(kstNow.slice(0, 4)) - 10) + kstNow.slice(4));
 content.articles = content.articles.filter(a => a.date <= TODAY_OLD);
+// 표시 옵션(site.config.json): showSources(기본 true) 기사 하단 출처 줄, showPosters(기본 false) 영화·음악 포스터/앨범 커버
+const SHOW_SRC = cfg.showSources !== false, SHOW_POSTER = cfg.showPosters === true;
+if (!SHOW_POSTER) for (const a of content.articles) { const keep = a.images.filter(i => !i.poster); if (keep.length) a.images = keep; }
 for (const k of Object.keys(content.dates)) if (k > TODAY_OLD) delete content.dates[k];
 const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, caption: a.images[0].caption, poster: !!a.images[0].poster }));
 const dates = Object.keys(content.dates).sort().reverse();
@@ -113,7 +116,7 @@ function layout({ depth, title, desc, canon, body, ogImage, type = 'website', ld
 ${body}
 <footer>
 <div>${esc(cfg.name)} · 10년 전 오늘의 뉴스를 다시 읽습니다. 당시 보도와 공개 자료를 바탕으로 정리한 기록이며, 수치와 표현은 해당 시점 기준입니다.</div>
-<div>사진은 퍼블릭 도메인·CC0 또는 CC BY·CC BY-SA 등 자유 이용 허락 자료이며(영화·음악 기사의 포스터·앨범 커버 제외), 작가와 라이선스는 각 사진 아래에 표기합니다. 행사 당일 촬영이 아닌 사진은 ‘자료사진’으로 표기합니다. 주식·부동산·금융 기사는 투자 권유가 아닙니다.</div>
+<div>사진은 퍼블릭 도메인·CC0 또는 CC BY·CC BY-SA 등 자유 이용 허락 자료이며${SHOW_POSTER ? '(영화·음악 기사의 포스터·앨범 커버 제외)' : ''}, 작가와 라이선스는 각 사진 아래에 표기합니다. 행사 당일 촬영이 아닌 사진은 ‘자료사진’으로 표기합니다. 주식·부동산·금융 기사는 투자 권유가 아닙니다.</div>
 <nav class="fnav"><a href="${up}about/">소개</a><a href="${up}editorial/">편집·출처 원칙</a><a href="${up}privacy/">개인정보처리방침</a><a href="${up}terms/">이용안내·저작권</a><a href="${up}contact/">문의·정정 요청</a><a href="${up}feed.xml">RSS</a></nav>
 <div>© ${cfg.published.slice(0, 4)} ${esc(cfg.name)}</div>
 </footer></div>
@@ -168,6 +171,7 @@ ${shareBar(a, 'top')}
 ${a.images.map(im => `<figure${im.poster ? ' class="pf"' : ''}><img src="../../img/${im.file}" alt="${esc(a.cat)} 기사 사진" loading="lazy"><figcaption>${esc(im.caption)}</figcaption></figure>`).join('')}
 ${parasHtml}
 ${a.cat === '주식' ? marketBlock(a.date) : ''}
+${SHOW_SRC && a.sources ? `<div class="src">출처: ${esc(a.sources)}</div>` : ''}
 ${shareBar(a, 'bottom')}
 ${adUnit(ADS && ADS.slotArticle)}
 ${other ? `<a class="other" href="../../${other.date}/${other.slug}/"><span class="yr">같은 분야, ${ago(other.date)} (${other.date.slice(0, 4)})</span><b>${esc(other.title)}</b></a>` : ''}
@@ -203,8 +207,8 @@ const info = {
 <h2>광고와 수익</h2><p>이 사이트는 운영비를 충당하기 위해 광고를 게재할 수 있습니다. 광고는 ‘광고’ 표시로 기사와 구분하며, 광고주가 기사 내용에 영향을 주지 않습니다. 자세한 내용은 <a href="../privacy/">개인정보처리방침</a>을 참고하세요.</p>`],
   editorial: ['원칙', '편집·출처 원칙', `${esc(cfg.name)}가 기사를 쓰고 고치는 기준입니다.`, `<h2>작성 방식</h2><p>기사는 당시 언론 보도, 정부·공공기관 발표, 공개 통계 등 확인 가능한 자료를 바탕으로 작성합니다. 초안은 인공지능(AI)의 도움을 받아 만들며, 날짜·수치·인용·고유명사를 출처와 대조하는 점검 절차를 거쳐 게재합니다. 보도 문장을 그대로 옮기지 않고 사실만 추려 직접 서술합니다.</p>
 <h2>사실 확인 원칙</h2><ul><li>검색으로 확인된 사실만 씁니다. 확인되지 않은 내용은 쓰지 않습니다.</li><li>보도마다 수치가 다르면 기준을 구분해 모두 적습니다.</li><li>따옴표 안의 발언은 실제 보도에 있는 말만 옮깁니다.</li><li>직접 보도되지 않은 계산값은 계산 방식을 밝힙니다.</li><li>당일 예정 일정은 ‘예정’으로 표기하고, 훗날 알려진 사실은 ‘훗날’ 등으로 구분합니다.</li><li>증시 휴장일은 직전 거래일 기준임을 기사 첫 문장에 밝힙니다.</li></ul>
-<h2>기준일과 사진 표기</h2><p>기준일은 기사 상단에 표시하며, 기사 속 수치는 그 시점의 것입니다. 사진은 각 사진 아래에 작가와 라이선스를 표기합니다. 영화·음악 기사의 포스터와 앨범 커버는 해당 작품을 소개하는 용도로 쓰며 저작권은 각 권리자에게 있습니다.</p>
-<h2>사진</h2><p>기사 사진은 퍼블릭 도메인, CC0, CC BY, CC BY-SA 등 상업적 이용이 허용된 자유 이용 사진을 사용합니다. 작가와 라이선스는 사진 아래에 표기하고, 행사 당일 사진이 아니면 ‘자료사진’이라고 밝힙니다. 영화·음악 기사에는 작품을 소개하기 위해 포스터와 앨범 커버를 함께 싣고, 그 저작권은 각 권리자에게 있습니다.</p>
+<h2>출처 표기</h2><p>${SHOW_SRC ? '각 기사 하단에 참고한 매체와 기관을 적습니다. ' : ''}기준일은 기사 상단에 표시하며, 기사 속 수치는 그 시점의 것입니다.${SHOW_POSTER ? ' 영화·음악 기사의 포스터와 앨범 커버는 해당 작품을 소개하는 용도로 쓰며 저작권은 각 권리자에게 있습니다.' : ''}</p>
+<h2>사진</h2><p>퍼블릭 도메인, CC0, CC BY, CC BY-SA 등 상업적 이용이 허용된 자유 이용 사진을 사용합니다. 작가와 라이선스는 사진 아래에 표기하고, 행사 당일 사진이 아니면 ‘자료사진’이라고 밝힙니다. 인물 사진은 가급적 쓰지 않습니다.${SHOW_POSTER ? ' 영화·음악 기사에는 작품을 소개하기 위해 포스터와 앨범 커버를 함께 싣고, 그 저작권은 각 권리자에게 있습니다.' : ''}</p>
 <h2>정정 정책</h2><p>오류가 확인되면 즉시 고칩니다. 수치·사실을 바꾸는 중요한 수정은 기사 하단에 정정 내용을 남깁니다. 요청은 <a href="../contact/">문의·정정 요청</a>으로 받습니다.</p>
 <h2>독립성과 광고</h2><p>광고주나 후원자가 기사 내용에 관여하지 않습니다. 광고는 ‘광고’ 표시로 기사와 구분합니다. 주식·부동산·금융 기사는 당시 상황의 기록이며 투자 권유가 아닙니다.</p>`],
   privacy: ['정책', '개인정보처리방침', `${esc(cfg.name)} 개인정보처리방침`, `<p>${esc(cfg.name)}(이하 ‘사이트’)는 이용자의 개인정보를 소중히 다루며 「개인정보 보호법」 등 관련 법령을 지킵니다. 시행일: ${cfg.published}.</p>
@@ -217,7 +221,7 @@ const info = {
 <h2>6. 방침 변경</h2><p>방침이 바뀌면 이 페이지에 시행일과 함께 공지합니다.</p>
 <h2>7. 문의</h2><p>개인정보 관련 문의는 ${contactLine}로 보내 주세요.</p>`],
   terms: ['안내', '이용안내·저작권', `${esc(cfg.name)} 이용안내와 저작권`, `<h2>콘텐츠 저작권</h2><p>사이트의 기사 문장과 구성은 ${esc(cfg.name)}가 직접 작성한 것입니다. 출처와 링크를 밝히면 짧게 인용할 수 있으며, 전문을 복제해 배포하거나 상업적으로 재사용하려면 사전에 문의해 주세요.</p>
-<h2>사진의 권리</h2><p>사진은 각 작가의 저작물이며 CC0, CC BY, CC BY-SA 또는 퍼블릭 도메인 조건에 따라 사용합니다. 영화 포스터와 앨범 커버의 저작권은 각 제작·배급사와 음반사에 있습니다. 사진을 다시 쓰려면 사진 아래 표기된 작가와 라이선스 조건을 따라야 합니다.</p>
+<h2>사진의 권리</h2><p>사진은 각 작가의 저작물이며 CC0, CC BY, CC BY-SA 또는 퍼블릭 도메인 조건에 따라 사용합니다.${SHOW_POSTER ? ' 영화 포스터와 앨범 커버의 저작권은 각 제작·배급사와 음반사에 있습니다.' : ''} 사진을 다시 쓰려면 사진 아래 표기된 작가와 라이선스 조건을 따라야 합니다.</p>
 <h2>사실 정보와 인용</h2><p>사실 자체는 저작권의 보호 대상이 아니지만, 참고한 매체와 기관은 기사 하단에 밝힙니다. 따옴표 안의 발언은 당시 보도에서 가져온 것입니다.</p>
 <h2>저작권 침해 신고</h2><p>사이트의 콘텐츠가 권리를 침해한다고 생각하시면 <a href="../contact/">문의·정정 요청</a>으로 해당 페이지 주소, 권리자 정보, 침해 내용을 알려 주세요. 확인되는 대로 신속히 수정하거나 삭제합니다.</p>
 <h2>면책</h2><p>정확성을 위해 노력하지만 모든 내용의 완전성을 보증하지는 않습니다. 주식·부동산·금융·경제 기사는 당시 상황의 기록이며 투자나 거래를 권유하지 않습니다. 이 정보를 바탕으로 한 판단과 결과에 대한 책임은 이용자 본인에게 있습니다.</p>`],

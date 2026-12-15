@@ -11,5 +11,7 @@
   "client": "ca-pub-7686911202300342",
   "slotHome": "",
   "slotArticle": ""
- }
+ },
+ "showSources": true,
+ "showPosters": false
 }

@@ -7,17 +7,18 @@ const cfg = JSON.parse(await fs.readFile(ROOT + '/src/site.config.json', 'utf8')
 const SER = "'Noto Serif KR','Nanum Myeongjo',Batang,'Malgun Gothic',serif", SAN = "'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif";
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const exists = async f => !!(await fs.stat(f).catch(() => null));
+const firstImg = a => ((cfg.showPosters === true ? a.images : a.images.filter(i => !i.poster)).concat(a.images)[0]).file;
 const dates = Object.keys(content.dates).sort().reverse();
 const jobs = [];
-for (const a of content.articles) jobs.push({ out: 'og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file });
+for (const a of content.articles) jobs.push({ out: 'og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: firstImg(a) });
 // 보관함(queue)의 미래 날짜 기사 이미지는 queue/og 에 만든다(공개일에 publish.mjs가 og/ 로 옮김)
 const qc0 = (await exists(ROOT + '/queue/content.json')) ? JSON.parse(await fs.readFile(ROOT + '/queue/content.json', 'utf8')) : null;
-if (qc0) for (const a of qc0.articles) jobs.push({ out: 'queue/og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: a.images[0].file });
+if (qc0) for (const a of qc0.articles) jobs.push({ out: 'queue/og/' + a.date + '/' + a.slug + '.jpg', date: a.date, tag: a.cat, title: a.title, img: firstImg(a) });
 // 홈 공유 이미지는 날짜별로 미리 만든다(og/home/{날짜}.jpg, 보관함 날짜는 queue/og/home/). 서버(GitHub Actions)에는 브라우저가 없어서 미리 만들어 둬야 한다.
 const heroOf = (c, d) => c.articles.find(a => a.date === d && a.cat === c.dates[d].hero);
 const HOMET = '오늘과 같은 날, 10년 전에는 어떤 일이 있었을까';
-for (const d of Object.keys(content.dates)) { const h = heroOf(content, d); if (h) jobs.push({ out: 'og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: h.images[0].file }); }
-if (qc0) for (const d of Object.keys(qc0.dates)) { const h = heroOf(qc0, d); if (h) jobs.push({ out: 'queue/og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: h.images[0].file }); }
+for (const d of Object.keys(content.dates)) { const h = heroOf(content, d); if (h) jobs.push({ out: 'og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: firstImg(h) }); }
+if (qc0) for (const d of Object.keys(qc0.dates)) { const h = heroOf(qc0, d); if (h) jobs.push({ out: 'queue/og/home/' + d + '.jpg', date: d, tag: '', title: HOMET, img: firstImg(h) }); }
 // 신문 제호(사이트 상단과 같은 구성): 이중선 + 가운데 제호 + 양쪽 귀 박스
 const earBox = (side, a, b, red) => '<div style="position:absolute;' + side + ':56px;top:44px;width:150px;height:58px;border:1.5px solid #e9e4d6;text-align:center;font-family:' + SER + ';line-height:1.25"><div style="font-weight:900;font-size:' + (red ? 24 : 21) + 'px;color:' + (red ? '#ff8a80' : '#fff') + ';margin:4px 14px 0;border-bottom:1px solid #e9e4d6;padding-bottom:2px">' + a + '</div><div style="font-weight:700;font-size:15px;color:#e9e4d6;margin-top:3px">' + b + '</div></div>';
 const MAST = '<div style="position:absolute;left:56px;right:56px;top:28px;height:6px;border-top:4px solid #f3edda;border-bottom:1px solid #f3edda"></div>' +
