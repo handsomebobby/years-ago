@@ -61,3 +61,7 @@
 - 서버 동작: queue.enc 복호화 -> `tools/publish.mjs`(공개일 이하를 src/content.json, img/, og/, src/market.json 으로 이동) -> `node build.mjs` -> 사이트 배포. build.mjs에는 오늘의 10년 전보다 미래 날짜를 빌드에서 빼는 안전장치(TODAY_OLD)도 있다. 공개 저장소의 src/content.json 에 미래 날짜를 직접 넣지 말 것.
 - 정리(가끔): 날짜가 지난 항목은 로컬에서 `git pull` -> `node tools/publish.mjs` -> 커밋 -> `node tools/queue_pack.mjs` -> 푸시하면 저장소 상태가 서버 결과와 맞춰지고 queue.enc도 작아진다. 안 해도 서버는 정상 동작한다.
 - 서버에는 브라우저가 없으므로 공유 이미지는 반드시 미리 만들어 queue/og 에 둔다(홈용 이미지 포함). queue/ 와 .queue_key 는 이 컴퓨터에만 있으니 삭제하지 말 것(키를 잃으면 queue.enc를 못 푼다).
+## 2026-12-15 사용자 지시 (최우선)
+- **문화 카테고리 중 영화·음악 기사에는 영화 포스터 / 앨범 커버를 올린다.** 기사의 images 배열 **맨 앞**에 `{file:'poster_작품명.jpg', caption:'영화 ‘작품’ 공식 포스터. © 배급사(또는 앨범 커버. © 음반사)', poster:true}` 를 넣는다(`poster:true`가 있으면 사이트가 잘리지 않게 contain 방식으로 표시). 기존의 자유 이용 장소·사물 사진은 그 뒤에 그대로 둔다. 방송(드라마)·도서 기사는 해당하지 않는다. 이 항목은 위 '광고 승인 기준'의 '포스터 금지' 규칙보다 우선한다.
+- 포스터 구하기: imageSearch.search('작품명 공식 포스터', {size:'large'}) 결과의 원본(나무위키·TMDB image.tmdb.org 등)을 받아 폭 600px JPEG로 변환(브라우저 canvas)해 img/ 또는 queue/img/ 에 저장. 같은 작품 포스터는 파일을 재사용한다(poster_pandora.jpg, poster_lalaland.jpg 이미 있음). 앨범은 음원 사이트·위키 대표 이미지.
+- **기사 하단 출처(sources)는 화면에 표시하지 않는다.** build.mjs가 출처 줄을 렌더링하지 않는다. 기사 JSON의 sources 필드는 내부 기록용으로만 둔다(작성은 계속). 사진 캡션의 작가·라이선스 표기는 유지한다.
