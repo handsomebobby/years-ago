@@ -8,7 +8,7 @@
     if (nat) {
       nat.addEventListener('click', function () {
         if (navigator.share) {
-          navigator.share({ title: title, text: text, url: url }).catch(function () {});
+          navigator.share({ url: url }).catch(function () {});
         } else {
           var done = function () { say('링크를 복사했습니다'); };
           var fallback = function () {
