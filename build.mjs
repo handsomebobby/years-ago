@@ -30,15 +30,11 @@ for (const k of Object.keys(content.dates)) if (k > TODAY_OLD) delete content.da
 const articles = content.articles.map(a => ({ ...a, image: a.images[0].file, caption: a.images[0].caption, poster: !!a.images[0].poster }));
 const dates = Object.keys(content.dates).sort().reverse();
 const byDate = d => CATS.map(c => articles.find(a => a.date === d && a.cat === c[0])).filter(Boolean);
-// 공유 버튼: 링크는 JS 없이도 동작, 복사·기기 공유는 app.js가 처리
+// 공유 버튼: 기기 공유(미지원 브라우저에서는 링크 복사)를 app.js가 처리
 const shareBar = (a, pos) => {
-  const u = `${SITE}/${a.date}/${a.slug}/`, eu = encodeURIComponent(u), et = encodeURIComponent(`${a.title} - ${cfg.name}`);
-  return `<div class="share" data-url="${esc(u)}" data-title="${esc(a.title)}" data-text="${esc(a.sub)}"><span class="sl">${pos === 'top' ? '공유' : '이 기사 공유하기'}</span>` +
-    `<button type="button" class="sb-native" hidden>공유</button>` +
-    `<button type="button" class="sb-copy">링크 복사</button>` +
-    `<a href="https://share.naver.com/web/shareView?url=${eu}&title=${et}" target="_blank" rel="noopener">네이버</a>` +
-    `<a href="https://twitter.com/intent/tweet?url=${eu}&text=${et}" target="_blank" rel="noopener">X</a>` +
-    `<a href="https://www.facebook.com/sharer/sharer.php?u=${eu}" target="_blank" rel="noopener">페이스북</a>` +
+  const u = `${SITE}/${a.date}/${a.slug}/`;
+  return `<div class="share" data-url="${esc(u)}" data-title="${esc(a.title)}" data-text="${esc(a.sub)}">` +
+    `<button type="button" class="sb-native">${pos === 'top' ? '공유' : '이 기사 공유하기'}</button>` +
     `<span class="sm" role="status" aria-live="polite"></span></div>`;
 };
 const PAGES = ['about', 'editorial', 'privacy', 'terms', 'contact'];
